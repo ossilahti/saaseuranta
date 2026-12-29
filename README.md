@@ -2,24 +2,17 @@
 
 Puhelimelle suunniteltu sääsivu Karjanlahdelle (Kauhava) ja Lankamaalle (Laukaa). Sivulla voi vaihtaa paikkaa, selata seuraavaa vuorokautta yhden tai kolmen tunnin välein ja tutkia kymmenen päivän ennustetta sekä menneiden kuukausien säätä.
 
-## Julkaisu Cloudflare Pagesissa
+## Julkaisu GitHub Pagesissa
 
-1. Avaa [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) ja valitse **Create application**. Siirry alareunan **Get started**- tai **Continue to Pages** -linkistä Pagesiin.
-2. Valitse **Import an existing Git repository**, sitten **GitHub**. Anna Cloudflarelle pääsy repoon **ossilahti/saaseuranta**.
-3. Käytä alla olevia asetuksia ja valitse **Save and Deploy**.
+1. Avaa [repon Pages-asetukset](https://github.com/ossilahti/saaseuranta/settings/pages).
+2. Valitse **Source**-valikosta **Deploy from a branch**.
+3. Valitse haara `main` ja kansio `/ (root)`. Paina **Save**.
 
-| Asetus                 | Arvo          |
-| ---------------------- | ------------- |
-| Production branch      | `main`        |
-| Framework preset       | None          |
-| Build command          | Jätä tyhjäksi |
-| Build output directory | `public`      |
-
-Ympäristömuuttujia ei tarvita. Git-yhdistämisen jälkeen Pages julkaisee muutokset automaattisesti. [Cloudflaren ohje](https://developers.cloudflare.com/pages/get-started/git-integration/)
+Julkaisun valmistuttua sivun osoite on https://ossilahti.github.io/saaseuranta/. GitHub Pages julkaisee jatkossa muutokset automaattisesti. Erillistä rakennusvaihetta tai API-avaimia ei tarvita.
 
 ## Paikallinen käyttö
 
-Käynnistä repon juuresta `python3 -m http.server 3031 --directory public` ja avaa http://localhost:3031/.
+Käynnistä repon juuresta `python3 -m http.server 3031` ja avaa http://localhost:3031/.
 
 ## Tiedot
 
