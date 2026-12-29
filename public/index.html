@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f3f7fb" />
+    <title>Sääseuranta</title>
+    <link rel="icon" href="saa.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="landscape.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="saa.svg" alt="" width="42" height="42" />Sääseuranta</h1>
+      <div class="switch" id="places" role="group" aria-label="Paikka">
+        <button aria-pressed="true" data-place="0">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z" /></svg
+          >Karjanlahti
+        </button>
+        <button aria-pressed="false" data-place="1">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="m1 14 8-9 8 9M4 11v9h10v-9M8 20v-5h2v5M19 3l-3 6h2l-2 4h6l-2-4h2zM19 13v7"
+            /></svg
+          >Lankamaa
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div id="sky">
+          <div id="scene"></div>
+          <div class="overlay">
+            <div id="stamp"></div>
+            <div id="current" aria-live="polite">Haetaan säätä…</div>
+          </div>
+          <button id="refresh" aria-label="Päivitä sää" title="Päivitä sää">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 5v6h-6M20 10a8 8 0 1 0-1.6 7" />
+            </svg>
+          </button>
+        </div>
+        <div id="metrics"></div>
+      </section>
+      <div id="error" role="status"></div>
+      <section id="hours">
+        <div class="heading">
+          <h2>Tuntiennuste</h2>
+          <div class="switch" id="interval" role="group" aria-label="Aikaväli">
+            <button aria-pressed="true">1 h</button
+            ><button aria-pressed="false">3 h</button>
+          </div>
+        </div>
+        <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
+      </section>
+      <div class="lower">
+        <section>
+          <h2>10 päivän ennuste</h2>
+          <div id="days"></div>
+        </section>
+        <section id="history">
+          <h2>Säähistoria</h2>
+          <div class="filters">
+            <select id="month" aria-label="Kuukausi"></select
+            ><select id="year" aria-label="Vuosi"></select>
+          </div>
+          <div id="past" aria-live="polite"></div>
+          <p class="note">
+            Mallinnettuja tietoja vuodesta 1940. Tuoreimmat päivät täydentyvät
+            viiveellä.
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer>
+      Säätiedot <a href="https://open-meteo.com/">Open-Meteo</a> ·
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </footer>
+  </body>
+</html>
