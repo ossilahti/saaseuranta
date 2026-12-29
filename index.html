@@ -8,6 +8,7 @@
     <link rel="icon" href="saa.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="landscape.js"></script>
+    <script defer src="history.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -48,6 +49,7 @@
             </svg>
           </button>
         </div>
+        <div id="dayTotals"></div>
         <div id="metrics"></div>
       </section>
       <div id="error" role="status"></div>
@@ -61,10 +63,15 @@
         </div>
         <p id="outlook"></p>
         <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
+        <p class="rangeNote" id="rangeNote"></p>
       </section>
       <div class="lower">
         <section>
           <h2>10 päivän ennuste</h2>
+          <div class="forecast-head">
+            <span>Päivä</span><span>Sade</span><span>Keski-<br />lämpö</span
+            ><span>Alin / ylin</span>
+          </div>
           <div id="days"></div>
         </section>
         <section id="history">
@@ -78,21 +85,47 @@
             role="group"
             aria-label="Historiatiedot"
           >
-            <button aria-pressed="true">Kuukausi</button>
-            <button aria-pressed="false">Tämä päivä</button>
+            <button aria-pressed="true">Tämä päivä</button>
+            <button aria-pressed="false">Kuukausi</button>
+            <button aria-pressed="false">Ennätykset</button>
           </div>
-          <div id="compare" hidden aria-live="polite"></div>
-          <div id="monthly">
+          <p id="archiveInfo" class="note"></p>
+          <div id="compare" aria-live="polite"></div>
+          <div id="monthly" hidden>
             <div class="filters">
               <select id="month" aria-label="Kuukausi"></select
               ><select id="year" aria-label="Vuosi"></select>
             </div>
             <div id="past" aria-live="polite"></div>
           </div>
-          <p class="note">
-            Mallinnettuja tietoja vuodesta 1940. Tuoreimmat päivät täydentyvät
-            viiveellä.
-          </p>
+          <details class="sources">
+            <summary>Lähde ja tietojen tarkistus</summary>
+            <p>
+              Historia perustuu
+              <a href="https://open-meteo.com/en/docs/historical-weather-api"
+                >Open-Meteon</a
+              >
+              välittämään ECMWF:n ERA5-aineistoon. Luvut ovat alueellisia
+              arvioita. Yksittäisellä sääasemalla tai mökkirannassa sää voi
+              poiketa niistä.
+            </p>
+            <p>
+              Vuodesta 1950 käytetään ERA5-Seamless-aineistoa. Lämpötila tulee
+              ERA5-Landista (noin 11 km) ja sade ERA5:stä (noin 25 km). Vuosina
+              1940–1949 molemmat tulevat ERA5:stä.
+            </p>
+            <p>
+              Vuorokauden keskilämpötila, alin ja ylin lämpötila perustuvat
+              tuntitietoihin. Sademäärä sisältää myös lumen vesiarvon. Uusimmat
+              päivät täydentyvät yleensä noin viiden päivän viiveellä.
+            </p>
+            <p>
+              Ennätykset lasketaan vain saatavilla olevista kokonaisista
+              vuorokausista. Ennusteet eivät vaikuta niihin. Tasatulokset
+              näytetään aineiston tarkkuudella.
+            </p>
+            <div id="sourceLinks"></div>
+          </details>
         </section>
       </div>
     </main>

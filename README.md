@@ -6,7 +6,11 @@ Puhelimelle suunniteltu sääsivu Karjanlahdelle (Kauhava) ja Lankamaalle (Lauka
 
 Selain muistaa viimeksi valitun kylän. Päiväriviä napauttamalla näet myös puuskat, päivän pituuden ja tarkemman ennusteen kolmen tunnin välein. Taulukon sade kertoo koko seuraavan kolmen tunnin kertymän. Tuuli ja lämpötila kuvaavat rivin kellonaikaa.
 
-Valitse **Historia → Tämä päivä**, kun haluat verrata ennustetta saman päivän säähän 1, 5 ja 10 vuotta sitten. Helmikuun 29. päivänä vertailu ulottuu kolmeen edelliseen karkauspäivään.
+## Säähistoria
+
+- **Tämä päivä** vertaa samaa kalenteripäivää vuodesta 1990 alkaen. Karkauspäivää verrataan vain karkauspäiviin. Ennuste pysyy omalla rivillään järjestyksestä riippumatta.
+- **Kuukausi** näyttää sademäärän, päivien keskilämpötilojen keskiarvon ja yksittäiset päivät vuodesta 1940 alkaen.
+- **Ennätykset** näyttää suurimman vuorokausisateen, korkeimman ja matalimman vuorokauden keskilämpötilan sekä lämpötilan ääriarvot koko saatavilla olevalta jaksolta vuodesta 1990. Ajanjakso, kattavuus ja tasatulokset näkyvät sivulla.
 
 ## Julkaisu GitHub Pagesissa
 
@@ -26,6 +30,23 @@ Sivu hakee kylien yleisten koordinaattien perusteella tiedot suoraan [Open-Meteo
 
 Nykytila ja ennuste perustuvat säämalleihin. Historia perustuu alueelliseen uusanalyysiin ja voi poiketa yksittäisen havaintoaseman mittauksista. Kuukauden yhteenvedossa ovat vain saatavilla olevat kokonaiset päivät. Tuntiennusteen sadeprosentti kertoo sateen todennäköisyyden, päiväennusteen millimetrit vuorokauden sademäärän.
 
+### Historian lähde ja tarkistus
+
+[Open-Meteon arkistosta](https://open-meteo.com/en/docs/historical-weather-api) haetaan ECMWF:n ERA5-Seamless-aineiston päivittäiset arvot. ERA5-Landin lämpötilaruudukon erotuskyky on noin 11 km ja ERA5:n saderuudukon noin 25 km. Vuosina 1940–1949 molemmat suureet tulevat ERA5:stä. Lämpötilat perustuvat tuntitietoihin ja sademäärä sisältää lumen vesiarvon. Luvut ovat alueellisia arvioita. Asemakohtaiset ja paikalliset ääriarvot voivat poiketa niistä huomattavasti.
+
+| Paikka      | Leveysaste | Pituusaste |
+| ----------- | ---------: | ---------: |
+| Karjanlahti |    63.1509 |   23.15083 |
+| Lankamaa    |   62.42364 |    26.1855 |
+
+Vuosien 1990–2025 täydet päiväsarjat ovat `data`-kansiossa. Tiedostojen `source` sisältää alkuperäisen hakulinkin. Selain hakee jatkon 1.1.2026 alkaen samalla mallilla. Uusimmat tiedot tulevat usean päivän viiveellä. Tänään ja ennuste jäävät aina ennätysten ulkopuolelle. Päivä hyväksytään vain, jos kaikki neljä arvoa ovat saatavilla, sade on vähintään nolla ja keskilämpötila on ääriarvojen välissä. Puuttuvaa tietoa ei korvata nollalla.
+
+- `python3 -B scripts/verify.py` tarkistaa arkiston kattavuuden ja vertaa ennätyspäiviä ja otospäiviä erillisiin päiväkohtaisiin lähdehakuihin.
+- `python3 -B scripts/archive.py` hakee arkistot uudelleen. Lähde voi tarkentua jälkikäteen.
+
+Sisältää muokattua Copernicus Climate Change Service -aineistoa (ERA5 ja ERA5-Land, ECMWF, [Open-Meteo](https://open-meteo.com/)). Euroopan komissio ja ECMWF eivät vastaa tietojen käytöstä.
+
 ## Puhelinnäkymä
 
-<img src="docs/puhelin.png" width="390" alt="Sääseuranta puhelimella, esimerkkikuva Karjanlahden säästä">
+<img src="docs/puhelin.png" width="340" alt="Sääseuranta puhelimella, esimerkkikuva Karjanlahden säästä">
+<img src="docs/ennatykset.png" width="320" alt="Karjanlahden alueellisen sääaineiston ennätykset">
