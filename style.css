@@ -543,3 +543,270 @@ a {
     font-size: 0.9rem;
   }
 }
+header {
+  position: relative;
+  gap: 20px;
+}
+header h1 {
+  margin-right: auto;
+}
+.skip,
+.historyHeading a {
+  color: var(--blue);
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 0.94rem;
+}
+.skip svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#history {
+  scroll-margin: 12px;
+}
+#sky.night {
+  color: white;
+  text-shadow: 0 1px 5px #142b6455;
+}
+.night #refresh {
+  background: #ffffff21;
+  color: white;
+}
+.night #refresh:hover {
+  background: #ffffff42;
+}
+.night .reading .weather {
+  filter: drop-shadow(0 3px 8px #0e224863);
+}
+.limits {
+  display: flex;
+  gap: 15px;
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.limits strong {
+  font-weight: 650;
+}
+.overlay {
+  padding-bottom: 42px;
+}
+#current .reading .weather {
+  max-width: 24%;
+}
+#outlook {
+  margin: 8px 24px 0;
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+#outlook:empty {
+  display: none;
+}
+.historyHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -9px;
+}
+.historyHeading a {
+  font-size: 0.875rem;
+}
+#views {
+  margin: 12px 0 16px;
+}
+#views button {
+  padding: 9px 5px;
+  font-size: 0.97rem;
+}
+#compare {
+  padding: 5px 0 15px;
+}
+#compare button {
+  padding: 12px 0;
+  color: var(--blue);
+}
+details + details {
+  border-top: 1px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary.row {
+  grid-template-columns: minmax(78px, 1.4fr) 36px minmax(
+      69px,
+      1.1fr
+    ) 36px 1.3fr 37px 14px;
+}
+summary:focus-visible {
+  outline: 2px solid var(--blue);
+  border-radius: 8px;
+}
+.chevron {
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 auto 4px;
+  transition: transform 0.18s;
+}
+details[open] .chevron {
+  transform: rotate(225deg);
+  margin: 5px auto 0;
+}
+details[open] summary {
+  color: var(--blue);
+}
+.panel {
+  padding: 14px;
+  border-radius: 14px;
+  background: #f3f8fd;
+  margin-bottom: 12px;
+}
+.panel .detail {
+  margin: 7px 0;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  font-size: 0.94rem;
+  margin: 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 8px 0;
+  white-space: nowrap;
+}
+tbody tr > * {
+  border-top: 1px solid #dfe9f3;
+}
+th {
+  font-weight: 600;
+}
+thead th {
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+th:first-child {
+  text-align: left;
+}
+.panel .weather {
+  width: 30px;
+  height: 26px;
+  vertical-align: middle;
+}
+#compare table {
+  margin: 16px 0;
+}
+#compare tbody tr:first-child {
+  background: #edf6ff;
+  color: #115eaf;
+  font-weight: 600;
+}
+#compare td,
+#compare th {
+  padding: 12px 3px;
+}
+#past button:not(.graph button) {
+  color: var(--blue);
+  padding: 10px 0;
+}
+@media (max-width: 850px) {
+  header {
+    gap: 10px;
+  }
+  #places button {
+    padding-inline: 12px;
+  }
+  h1 {
+    font-size: 1.38rem;
+  }
+}
+@media (max-width: 680px) {
+  header {
+    gap: 14px;
+  }
+  .skip {
+    position: absolute;
+    right: 4px;
+    top: -4px;
+  }
+  .overlay {
+    padding-bottom: 72px;
+  }
+  #outlook {
+    margin: 8px 16px 0;
+    font-size: 0.92rem;
+  }
+  #places button {
+    padding-inline: 2px;
+  }
+  summary.row {
+    grid-template-columns: minmax(65px, 1.4fr) 30px minmax(
+        59px,
+        1fr
+      ) 33px 0.9fr 33px 10px;
+    gap: 3px;
+  }
+  .panel {
+    padding: 12px 10px;
+  }
+  .limits {
+    font-size: 0.96rem;
+  }
+  .historyHeading {
+    margin-top: -6px;
+  }
+}
+@media (max-width: 370px) {
+  summary.row {
+    grid-template-columns: 67px 28px minmax(59px, 1fr) 32px 0.8fr 32px 10px;
+    gap: 2px;
+  }
+  .reading strong {
+    font-size: 3.6rem;
+  }
+  #compare td,
+  #compare th {
+    padding-inline: 1px;
+  }
+  table {
+    font-size: 0.875rem;
+  }
+  .skip {
+    font-size: 0.86rem;
+  }
+}
+.graph {
+  touch-action: pan-y;
+  user-select: none;
+}
+.dates {
+  display: flex;
+  font-size: 0.79rem;
+  color: var(--muted);
+  margin: 0 0 7px;
+}
+.dates span {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.chevron {
+  width: 7px;
+  height: 7px;
+}

@@ -11,7 +11,7 @@
     <script defer src="app.js"></script>
   </head>
   <body>
-    <header>
+    <header id="top">
       <h1><img src="saa.svg" alt="" width="42" height="42" />Sääseuranta</h1>
       <div class="switch" id="places" role="group" aria-label="Paikka">
         <button aria-pressed="true" data-place="0">
@@ -27,11 +27,17 @@
           >Lankamaa
         </button>
       </div>
+
+      <a class="skip" href="#history"
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2" /></svg
+        >Historia</a
+      >
     </header>
     <main>
       <section class="hero">
         <div id="sky">
-          <div id="scene"></div>
+          <div id="scene" aria-hidden="true"></div>
           <div class="overlay">
             <div id="stamp"></div>
             <div id="current" aria-live="polite">Haetaan säätä…</div>
@@ -53,6 +59,7 @@
             ><button aria-pressed="false">3 h</button>
           </div>
         </div>
+        <p id="outlook"></p>
         <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
       </section>
       <div class="lower">
@@ -61,12 +68,27 @@
           <div id="days"></div>
         </section>
         <section id="history">
-          <h2>Säähistoria</h2>
-          <div class="filters">
-            <select id="month" aria-label="Kuukausi"></select
-            ><select id="year" aria-label="Vuosi"></select>
+          <div class="historyHeading">
+            <h2>Säähistoria</h2>
+            <a href="#top">Takaisin ylös</a>
           </div>
-          <div id="past" aria-live="polite"></div>
+          <div
+            class="switch"
+            id="views"
+            role="group"
+            aria-label="Historiatiedot"
+          >
+            <button aria-pressed="true">Kuukausi</button>
+            <button aria-pressed="false">Tämä päivä</button>
+          </div>
+          <div id="compare" hidden aria-live="polite"></div>
+          <div id="monthly">
+            <div class="filters">
+              <select id="month" aria-label="Kuukausi"></select
+              ><select id="year" aria-label="Vuosi"></select>
+            </div>
+            <div id="past" aria-live="polite"></div>
+          </div>
           <p class="note">
             Mallinnettuja tietoja vuodesta 1940. Tuoreimmat päivät täydentyvät
             viiveellä.

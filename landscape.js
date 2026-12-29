@@ -10,17 +10,25 @@ function panorama(el, night, winter) {
   const bank = compact ? 0.57 : 0.48;
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 300" preserveAspectRatio="none">
   <defs>
-  <linearGradient id="skyline" x2="0.16" y2="1"><stop stop-color="${night ? "#9ab5e8" : "#96cefa"}"/><stop offset="1" stop-color="${night ? "#ffe1cf" : "#f0f8ff"}"/></linearGradient>
-  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#dfedf8"/><stop offset="1" stop-color="#68acdb"/></linearGradient>
-  <linearGradient id="mist"><stop stop-color="#e1f3ff" stop-opacity=".85"/><stop offset="1" stop-color="#effaff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="skyline" x2="0.16" y2="1"><stop stop-color="${night ? "#172e60" : "#96cefa"}"/><stop offset="1" stop-color="${night ? "#938fcd" : "#f0f8ff"}"/></linearGradient>
+  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="${night ? "#778ac1" : "#dfedf8"}"/><stop offset="1" stop-color="${night ? "#1e436f" : "#68acdb"}"/></linearGradient>
+  <linearGradient id="mist"><stop stop-color="${night ? "#172f5b" : "#e1f3ff"}" stop-opacity=".85"/><stop offset="1" stop-color="${night ? "#243570" : "#effaff"}" stop-opacity="0"/></linearGradient>
   <path id="pine" d="M0-100l4 19-2-1 6 13-4-1 7 15-5-2 8 15-5-2 9 15-6-2 8 14-7-2 10 12-20-4L2 1h-4l-1-12-19 4 9-13-7 3 10-16-7 3 9-15-6 3 8-16-6 3 8-16-4 2 6-14-2 1z"/>
   <path id="cloud" d="M0 0q7-14 31-13 12-17 33-14C87-68 141-58 150-23q25-2 34 12 27-1 41 11z"/>
   </defs>
   <rect width="100%" height="250" fill="url(#skyline)"/>
-  <g fill="#fff" opacity=".53"><use href="#cloud" transform="translate(${w * 0.71} ${compact ? 130 : 96}) scale(.97 .72)"/><use href="#cloud" transform="translate(${w * 0.4} 67) scale(.52 .32)" opacity=".7"/><use href="#cloud" transform="translate(${w * 0.27} 174) scale(1.7 .64)"/></g>`;
+  <g fill="#fff" opacity="${night ? 0.11 : 0.53}"><use href="#cloud" transform="translate(${w * 0.71} ${compact ? 130 : 96}) scale(.97 .72)"/><use href="#cloud" transform="translate(${w * 0.4} 67) scale(.52 .32)" opacity=".7"/><use href="#cloud" transform="translate(${w * 0.27} 174) scale(1.7 .64)"/></g>`;
+  if (night) {
+    for (let i = 0; i < w / 9; i++) {
+      s += `<circle cx="${((i * 0.618) % 1) * w}" cy="${(i * 47) % 138}" r="${(i % 3) * 0.38 + 0.45}" fill="#fff" opacity="${0.28 + (i % 5) * 0.13}"/>`;
+    }
+    s += `<path fill="#fff5c3" d="M${w * (compact ? 0.81 : 0.74)} 55a18 18 0 1 0 17 26a19 19 0 0 1-17-26"/>`;
+  }
   const horizon = compact ? 238 : 224;
   for (let i = 0; i < 3; i++) {
-    const color = ["#a0c9df", "#77acc9", "#508bb0"][i];
+    const color = night
+      ? ["#596da3", "#395688", "#254471"][i]
+      : ["#a0c9df", "#77acc9", "#508bb0"][i];
     let line = "";
     for (let x = 0; x < w + 4; x += 3) {
       const f = x / w;
@@ -39,13 +47,13 @@ function panorama(el, night, winter) {
   s += `<rect y="${horizon}" width="${w}" height="95" fill="url(#lake)"/>`;
   for (let i = 0; i < w / 3; i++) {
     const y = horizon + rand() * (300 - horizon);
-    s += `<rect x="${rand() * w}" y="${y}" width="${rand() * 42 + 3}" height="${rand() * 1.7}" rx="1" fill="${rand() > 0.42 ? "#edfaff" : "#3e86b9"}" opacity=".48"/>`;
+    s += `<rect x="${rand() * w}" y="${y}" width="${rand() * 42 + 3}" height="${rand() * 1.7}" rx="1" fill="${rand() > 0.42 ? "#edfaff" : "#3e86b9"}" opacity="${night ? 0.17 : 0.48}"/>`;
   }
   s += `<rect width="${w * 0.73}" height="300" fill="url(#mist)"/>`;
   for (let i = 0; i < 2; i++) {
     const start = i ? 0.69 : bank,
       y = horizon + 9 + i * 19,
-      color = i ? "#174962" : "#326f8b";
+      color = night ? (i ? "#10274b" : "#183663") : i ? "#174962" : "#326f8b";
     s += `<path fill="${color}" opacity=".28" d="M${w * start} ${y}l${w * (1 - start)} 30v-34Z"/>`;
     for (let j = 0; j < 90; j++) {
       const f = rand();
@@ -71,7 +79,7 @@ function panorama(el, night, winter) {
       x,
       horizon + 31,
       (compact ? 110 : 176) * (0.4 + rand() * 0.68),
-      "#103d53",
+      night ? "#091f40" : "#103d53",
     );
   s += `<path fill="#123d54" d="M${w * 0.78} 300Q${w * 0.93} 270 ${w} 270v30Z"/>`;
   el.innerHTML = s + "</svg>";

@@ -102,6 +102,7 @@ async function get(url, params) {
 }
 function draw() {
   const c = forecast?.current;
+  $("sky").classList.toggle("night", c?.is_day === 0);
   panorama($("scene"), c?.is_day === 0, c?.temperature_2m <= 1);
 }
 new ResizeObserver(draw).observe($("sky"));
@@ -116,12 +117,14 @@ function render() {
   $("stamp").innerHTML =
     places[place].city +
     " <span>· " +
+    fmt(d.time[0], { weekday: "short" }) +
+    " " +
     dayLabel(d.time[0]) +
     " klo " +
     clock(c.time) +
     "</span>";
   $("current").innerHTML =
-    `<div class="reading"><strong>${temp(c.temperature_2m, 1)}</strong>${icon(c.weather_code, c.is_day)}</div><b>${labels[c.weather_code] || ""}</b><div class="feels">Tuntuu kuin ${temp(c.apparent_temperature, 1)}</div>`;
+    `<div class="reading"><strong>${temp(c.temperature_2m, 1)}</strong>${icon(c.weather_code, c.is_day)}</div><b>${labels[c.weather_code] || ""}</b><div class="feels">Tuntuu kuin ${temp(c.apparent_temperature, 1)}</div><div class="limits"><span>Ylin <strong>${temp(d.temperature_2m_max[0])}</strong></span><span>Alin <strong>${temp(d.temperature_2m_min[0])}</strong></span></div>`;
   $("metrics").innerHTML = [
     ["Tuuli", num(c.wind_speed_10m) + " m/s"],
     ["Kosteus", num(c.relative_humidity_2m) + " %"],
@@ -136,11 +139,12 @@ function render() {
   const min = Math.min(...d.temperature_2m_min),
     max = Math.max(...d.temperature_2m_max);
   const pct = (n) => (94 * n) / (max - min || 1);
+  const openDate = $("days").querySelector("details[open]")?.dataset.date;
   $("days").innerHTML = d.time
     .map((t, i) => {
       const l = d.temperature_2m_min[i],
         h = d.temperature_2m_max[i];
-      return `<div class="row"><span>${i ? cap(fmt(t, { weekday: "short" })) + " " + dayLabel(t) : "Tänään"}</span>${icon(d.weather_code[i])}${rain(num(d.precipitation_sum[i]) + " mm")}<span class="low">${temp(l)}</span><div class="range"><i style="margin-left:${pct(l - min)}%;width:${6 + pct(h - l)}%"></i></div><b>${temp(h)}</b></div>`;
+      return `<details data-date="${t}" ${openDate === t ? "open" : ""}><summary class="row"><span>${i ? cap(fmt(t, { weekday: "short" })) + " " + dayLabel(t) : "Tänään"}</span>${icon(d.weather_code[i])}${rain(num(d.precipitation_sum[i]) + " mm")}<span class="low">${temp(l)}</span><div class="range"><i style="margin-left:${pct(l - min)}%;width:${6 + pct(h - l)}%"></i></div><b>${temp(h)}</b><i class="chevron"></i></summary>${dayPanel(i)}</details>`;
     })
     .join("");
   draw();
@@ -150,6 +154,42 @@ function hours() {
   if (!forecast) return;
   const { current: c, hourly: h } = forecast;
   const start = h.time.findIndex((t) => t.slice(0, 13) === c.time.slice(0, 13));
+  const risk = h.precipitation_probability.slice(start + 1, start + 13);
+  // Open-Meteo reports probability for the hour ending at each timestamp.
+  const wetHour = risk.findIndex((p) => p >= 50);
+  let outlook = "";
+  if (wetHour >= 0) {
+    const t = h.time[start + wetHour];
+    const when =
+      wetHour === 0
+        ? "Tällä tunnilla"
+        : (t.slice(0, 10) === c.time.slice(0, 10) ? "Klo " : "Huomenna klo ") +
+          t.slice(11, 13) +
+          "–" +
+          h.time[start + wetHour + 1].slice(11, 13);
+    outlook = when + " sateen mahdollisuus " + risk[wetHour] + " %";
+    if (wetHour === 0) {
+      const drop = risk.findIndex((p) => Number.isFinite(p) && p < 50);
+      if (drop > 0)
+        outlook =
+          "Sateen mahdollisuus nyt " +
+          risk[0] +
+          " %, klo " +
+          h.time[start + drop].slice(11, 13) +
+          " enää " +
+          risk[drop] +
+          " %";
+    }
+  } else if (risk.length === 12 && risk.every(Number.isFinite)) {
+    const max = Math.max(...risk);
+    outlook =
+      max <= 10
+        ? "Poutaa todennäköisesti seuraavat 12 tuntia"
+        : "Sateen mahdollisuus enintään " +
+          max +
+          " % seuraavan 12 tunnin aikana";
+  }
+  $("outlook").textContent = outlook;
   const ids = Array.from(
     { length: 24 / step },
     (_, i) => Math.max(0, start) + step * i,
@@ -173,7 +213,7 @@ function hours() {
     ids
       .map(
         (k, i) =>
-          `<div class="hour" title="${dayLabel(h.time[k].slice(0, 10))}"><span>${i ? h.time[k].slice(11, 13) : "Nyt"}</span>${icon(i ? h.weather_code[k] : c.weather_code, i ? h.is_day[k] : c.is_day)}<b>${temp(values[i])}</b>${rain(num(h.precipitation_probability[k]) + " %")}</div>`,
+          `<div class="hour" title="${dayLabel(h.time[k].slice(0, 10))}"><span>${i ? h.time[k].slice(11, 13) : "Nyt"}</span>${icon(i ? h.weather_code[k] : c.weather_code, i ? h.is_day[k] : c.is_day)}<b>${temp(values[i])}</b>${rain(num(h.precipitation_probability[k + 1]) + " %")}</div>`,
       )
       .join("") +
     `<svg class="chart" viewBox="0 0 ${100 * ids.length} 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#6fb7ff" stop-opacity=".28"/><stop offset="1" stop-color="#88c4ff" stop-opacity="0"/></linearGradient></defs><path d="${line}V40H50Z" fill="url(#area)"/><path d="${line}" stroke="#348aed" stroke-width="2.5" fill="none"/>${pts.map(([x, v]) => `<circle cx="${x}" cy="${v}" r="3.7" fill="#fff" stroke="#2883ea" stroke-width="2"/>`).join("")}</svg></div>`;
@@ -185,28 +225,36 @@ async function load(reset = false) {
   $("error").textContent = "";
   if (reset) {
     forecast = null;
+    $("outlook").textContent = "";
+    $("compare").replaceChildren();
     $("stamp").textContent = places[place].city;
     $("current").textContent = "Haetaan säätä…";
     for (const k of ["days", "metrics", "strip"]) $(k).replaceChildren();
     draw();
-    historyLoad();
+    if (!$("monthly").hidden) historyLoad();
   }
   try {
     const data = await get("https://api.open-meteo.com/v1/forecast", {
       current:
         "temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m,is_day",
-      hourly: "temperature_2m,weather_code,precipitation_probability,is_day",
+      hourly:
+        "temperature_2m,weather_code,precipitation_probability,is_day,wind_speed_10m,precipitation",
       daily:
-        "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset",
+        "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,wind_speed_10m_max,wind_gusts_10m_max,daylight_duration",
       wind_speed_unit: "ms",
-      forecast_days: 10,
+      // Include the next midnight to complete the last 21–24 precipitation interval.
+      forecast_days: 11,
     });
     if (id !== generation) return;
-    if (!data.current || data.daily?.time.length !== 10 || !data.hourly)
+    if (!data.current || data.daily?.time.length < 10 || !data.hourly)
       throw Error();
+    for (const field of Object.keys(data.daily))
+      data.daily[field] = data.daily[field].slice(0, 10);
     forecast = data;
     render();
+    if (!$("compare").hidden) compareYears();
   } catch {
+    if (id === generation && !forecast && !$("compare").hidden) compareYears();
     if (id === generation && !forecast)
       $("current").textContent = "Säätiedot eivät ole saatavilla.";
     if (id === generation)
@@ -286,7 +334,7 @@ async function historyLoad() {
             `<button aria-label="${dayLabel(d.time[i])} ${temp(d.temperature_2m_min[i], 1)} … ${temp(d.temperature_2m_max[i], 1)}" data-index="${i}"><i style="bottom:${pct(d.temperature_2m_min[i] - lo)}%;height:${4 + pct(d.temperature_2m_max[i] - d.temperature_2m_min[i])}%"></i></button>`,
         )
         .join("") +
-      `</div><small>Päivän alin ja ylin lämpötila</small><select id="day" aria-label="Päivä">${ids.map((i) => `<option value="${i}">${cap(fmt(d.time[i], { weekday: "long", day: "numeric", month: "numeric", year: "numeric" }))}</option>`).join("")}</select><div id="picked"></div>`;
+      `</div><div class="dates" aria-hidden="true">${ids.map((i, j) => `<span>${j === 0 || j === ids.length - 1 || (j % 5 === 0 && ids.length - 1 - j >= 3) ? Number(d.time[i].slice(-2)) : ""}</span>`).join("")}</div><small>Päivän alin ja ylin lämpötila</small><select id="day" aria-label="Päivä">${ids.map((i) => `<option value="${i}">${cap(fmt(d.time[i], { weekday: "long", day: "numeric", month: "numeric", year: "numeric" }))}</option>`).join("")}</select><div id="picked"></div>`;
     function pick(i) {
       $("day").value = i;
       for (const b of document.querySelectorAll(".graph button"))
@@ -300,6 +348,16 @@ async function historyLoad() {
     document
       .querySelectorAll(".graph button")
       .forEach((b) => (b.onclick = () => pick(+b.dataset.index)));
+    const chart = $("past").querySelector(".graph");
+    chart.onpointermove = (event) => {
+      if (event.buttons !== 1) return;
+      const box = chart.getBoundingClientRect();
+      const index = Math.floor(
+        ((event.clientX - box.left) * ids.length) / box.width,
+      );
+      if (ids[index] !== undefined && ids[index] !== +$("day").value)
+        pick(ids[index]);
+    };
     pick(ids.at(-1));
   } catch {
     if (id !== archiveRequest) return;
@@ -322,6 +380,9 @@ function buttons(group, action) {
 }
 buttons("places", (i) => {
   place = i;
+  try {
+    localStorage.setItem("saa-place", String(i));
+  } catch {}
   load(true);
 });
 buttons("interval", (i) => {
@@ -330,12 +391,91 @@ buttons("interval", (i) => {
 });
 $("refresh").onclick = () => {
   load();
-  historyLoad();
+  if (!$("monthly").hidden) historyLoad();
 };
-load(true);
+try {
+  if (localStorage.getItem("saa-place") === "1") place = 1;
+} catch {}
+if (place) $("places").querySelector('[data-place="1"]').click();
+else load(true);
 setInterval(() => {
   if (!document.hidden) load();
 }, 900000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !$("refresh").disabled) load();
+});
+
+function dayPanel(i) {
+  const { daily: d, hourly: h } = forecast;
+  const mins = Math.round(d.daylight_duration[i] / 60);
+  const hours = h.time.flatMap((time, k) => {
+    if (!time.startsWith(d.time[i]) || Number(time.slice(11, 13)) % 3)
+      return [];
+    const rainHours = h.precipitation.slice(k + 1, k + 4);
+    const amount =
+      rainHours.length === 3 && rainHours.every(Number.isFinite)
+        ? num(rainHours.reduce((sum, n) => sum + n, 0)) + " mm"
+        : "–";
+    return [
+      `<tr><th scope="row">${time.slice(11, 13)}</th><td>${icon(h.weather_code[k], h.is_day[k])}</td><td>${temp(h.temperature_2m[k])}</td><td>${amount}</td><td>${num(h.wind_speed_10m[k])} m/s</td></tr>`,
+    ];
+  });
+  return `<div class="panel">
+  <strong>${labels[d.weather_code[i]] || "Päivän sää"}</strong>
+  ${detail("Tuuli enintään", num(d.wind_speed_10m_max[i]) + " m/s")}
+  ${detail("Puuskissa", num(d.wind_gusts_10m_max[i]) + " m/s")}
+  ${detail("Aurinko", clock(d.sunrise[i]) + "–" + clock(d.sunset[i]))}
+  ${detail("Päivän pituus", Math.floor(mins / 60) + " h " + (mins % 60) + " min")}
+  <table><thead><tr><th>Klo</th><th>Sää</th><th>°C</th><th>Sade 3 h</th><th>Tuuli</th></tr></thead><tbody>${hours.join("")}</tbody></table>
+  <small>Sade yhteensä kellonajasta kolme tuntia eteenpäin.</small>
+  </div>`;
+}
+const previous = new Map();
+let comparisonId = 0;
+async function compareYears() {
+  const req = ++comparisonId,
+    area = place;
+  const now = forecast?.daily.time[0] || today();
+  const year = Number(now.slice(0, 4));
+  if (!$("compare").querySelector("table"))
+    $("compare").textContent = "Haetaan vertailua…";
+  const periods = now.endsWith("02-29") ? [4, 8, 12] : [1, 5, 10];
+  const rows = await Promise.all(
+    periods.map(async (gap) => {
+      const t = year - gap + now.slice(4);
+      const key = area + t;
+      if (previous.has(key)) return previous.get(key);
+      try {
+        const data = await get(
+          "https://archive-api.open-meteo.com/v1/archive",
+          {
+            start_date: t,
+            end_date: t,
+            daily: "temperature_2m_max,temperature_2m_min,precipitation_sum",
+          },
+        );
+        previous.set(key, data.daily);
+        return data.daily;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  if (req !== comparisonId || place !== area) return;
+  const row = (d, label) =>
+    `<tr><th scope="row">${label}</th>${d ? `<td>${temp(d.temperature_2m_min[0], 1)}</td><td>${temp(d.temperature_2m_max[0], 1)}</td><td>${num(d.precipitation_sum[0])} mm</td>` : '<td colspan="3">Tieto puuttuu</td>'}</tr>`;
+  $("compare").innerHTML =
+    `<strong>${dayLabel(now)} eri vuosina · ${places[area].name}</strong><table><thead><tr><th>Vuosi</th><th>Alin</th><th>Ylin</th><th>Sade</th></tr></thead><tbody>${forecast ? row(forecast.daily, "Tänään") : ""}${rows.map((d, i) => row(d, year - periods[i])).join("")}</tbody></table><small>Tämän päivän luvut ovat ennusteita.</small>`;
+  if (rows.includes(null)) {
+    const b = document.createElement("button");
+    b.textContent = "Yritä uudelleen";
+    b.onclick = compareYears;
+    $("compare").append(b);
+  }
+}
+buttons("views", (i) => {
+  $("monthly").hidden = i === 1;
+  $("compare").hidden = i === 0;
+  if (i) compareYears();
+  else historyLoad();
 });
