@@ -100,12 +100,6 @@ async function get(url, params) {
   if (!r.ok) throw Error(r.status);
   return r.json();
 }
-function draw() {
-  const c = forecast?.current;
-  $("sky").classList.toggle("night", c?.is_day === 0);
-  panorama($("scene"), c?.is_day === 0, c?.temperature_2m <= 1);
-}
-new ResizeObserver(draw).observe($("sky"));
 function render() {
   const { current: c, daily: d } = forecast;
   const paths = [
@@ -123,6 +117,8 @@ function render() {
     " klo " +
     clock(c.time) +
     "</span>";
+  $("nowLabel").innerHTML =
+    icon(c.weather_code, c.is_day) + temp(c.temperature_2m, 1);
   $("current").innerHTML =
     `<div class="reading"><strong>${temp(c.temperature_2m, 1)}</strong>${icon(c.weather_code, c.is_day)}</div><b>${labels[c.weather_code] || ""}</b>`;
   $("dayTotals").innerHTML =
@@ -154,7 +150,7 @@ function render() {
       return `<details data-date="${t}" ${openDate === t ? "open" : ""}><summary class="row"><span>${i ? cap(fmt(t, { weekday: "short" })) + " " + dayLabel(t) : "Tänään"}</span>${icon(d.weather_code[i])}<span class="amount">${mm(d.precipitation_sum[i])}</span><b>${temp(d.temperature_2m_mean[i], 1)}</b><span class="ends">${temp(l)} / ${temp(h)}</span><i class="chevron"></i></summary>${dayPanel(i)}</details>`;
     })
     .join("");
-  draw();
+
   hours();
 }
 function hours() {
@@ -232,6 +228,15 @@ function hours() {
 }
 async function load(reset = false) {
   const id = ++generation;
+  if (lastDay !== today()) {
+    lastDay = today();
+    if (!chosenDay) {
+      factIndex = 0;
+      selectedYear = null;
+    }
+    setTitle();
+    historyLoad();
+  }
   $("refresh").disabled = true;
   $("error").textContent = "";
   if (reset) {
@@ -244,6 +249,7 @@ async function load(reset = false) {
     $("past").replaceChildren();
     $("stamp").textContent = places[place].city;
     $("placeName").textContent = places[place].name;
+    $("nowLabel").textContent = "Sää nyt";
     $("current").textContent = "Haetaan säätä…";
     for (const k of [
       "days",
@@ -256,7 +262,7 @@ async function load(reset = false) {
       "snowLinks",
     ])
       $(k).replaceChildren();
-    draw();
+
     historyLoad();
   }
   try {
@@ -278,7 +284,8 @@ async function load(reset = false) {
       data.daily[field] = data.daily[field].slice(0, 10);
     forecast = data;
     render();
-    if (!$("compare").hidden) historyLoad();
+    if (historyView === 0) historyLoad();
+    else if (historyView === 3 && !reset) historyLoad();
   } catch {
     if (id === generation && !forecast)
       $("current").textContent = "Säätiedot eivät ole saatavilla.";
@@ -290,6 +297,7 @@ async function load(reset = false) {
     if (id === generation) $("refresh").disabled = false;
   }
 }
+let lastDay = today();
 const [thisYear, thisMonth, thisDay] = today().split("-").map(Number);
 const pad = (n) => String(n).padStart(2, "0");
 for (let y = thisYear; y >= 1940; y--) $("year").add(new Option(y, y));
@@ -307,10 +315,16 @@ const detail = (label, value) =>
 $("year").onchange = $("month").onchange = historyLoad;
 buttons("views", (i) => {
   historyView = i;
+  $("history").hidden = i === 3;
+  $("forecastPage").hidden = i !== 3;
   $("monthly").hidden = i !== 1;
   $("compare").hidden = i === 1;
+  $("nowButton").hidden = i === 3;
+  setTitle();
   historyLoad();
+  window.scrollTo(0, 0);
 });
+$("nowButton").onclick = () => $("views").lastElementChild.click();
 function buttons(group, action) {
   const list = $(group).querySelectorAll("button");
   list.forEach(
@@ -322,13 +336,15 @@ function buttons(group, action) {
       }),
   );
 }
-buttons("places", (i) => {
-  place = i;
+$("places").onchange = () => {
+  place = +$("places").value;
   try {
-    localStorage.setItem("saa-place", String(i));
+    localStorage.setItem("saa-place", String(place));
   } catch {}
+  factIndex = 0;
+  selectedYear = null;
   load(true);
-});
+};
 for (const b of document.querySelectorAll(".forecastToggles button")) {
   b.onclick = () => {
     const expand = b.getAttribute("aria-expanded") === "false";
@@ -352,8 +368,9 @@ $("refresh").onclick = () => {
 try {
   if (localStorage.getItem("saa-place") === "1") place = 1;
 } catch {}
-if (place) $("places").querySelector('[data-place="1"]').click();
-else load(true);
+$("places").value = place;
+setupDates();
+load(true);
 setInterval(() => {
   if (!document.hidden) load();
 }, 900000);

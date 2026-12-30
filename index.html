@@ -2,94 +2,107 @@
 <html lang="fi">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f3f7fb" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#f2f2f7"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#000000"
+    />
     <title>Sääseuranta</title>
     <link rel="icon" href="saa.svg" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="landscape.js"></script>
-    <script defer src="history.js"></script>
+    <link rel="stylesheet" href="style.css?v=2" />
+    <script defer src="day.js?v=2"></script>
+    <script defer src="history.js?v=2"></script>
     <script defer src="snow.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="app.js?v=2"></script>
   </head>
   <body>
     <header id="top">
-      <h1><img src="saa.svg" alt="" width="42" height="42" />Sääseuranta</h1>
-      <div class="switch" id="places" role="group" aria-label="Paikka">
-        <button aria-pressed="true" data-place="0">
-          <svg viewBox="0 0 24 24">
-            <path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z" /></svg
-          >Karjanlahti
-        </button>
-        <button aria-pressed="false" data-place="1">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="m1 14 8-9 8 9M4 11v9h10v-9M8 20v-5h2v5M19 3l-3 6h2l-2 4h6l-2-4h2zM19 13v7"
-            /></svg
-          >Lankamaa
-        </button>
-      </div>
-
-      <button id="refresh" aria-label="Päivitä sää" title="Päivitä sää">
-        <svg viewBox="0 0 24 24">
-          <path d="M20 5v6h-6M20 10a8 8 0 1 0-1.6 7" />
+      <label class="location">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M21.5 2.5 2.7 10.1q-1.5.7.1 1.1L11 13l1.8 8.2q.4 1.6 1.1.1Z"
+          />
+        </svg>
+        <strong id="placeName">Karjanlahti</strong
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+        <select id="places" aria-label="Vaihda paikkaa">
+          <option value="0">Karjanlahti, Kauhava</option>
+          <option value="1">Lankamaa, Laukaa</option>
+        </select>
+      </label>
+      <button id="nowButton" aria-label="Avaa sääennuste">
+        <span id="nowLabel">Sää nyt</span
+        ><svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
         </svg>
       </button>
     </header>
+    <nav id="views" aria-label="Näkymä">
+      <button aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M7 2v5M17 2v5M3 10h18M5 4.5h14q2 0 2 2V19q0 2-2 2H5q-2 0-2-2V6.5q0-2 2-2Z M8 14h.1m3.9 0h.1m3.9 0h.1M8 17.5h.1m3.9 0h.1"
+          /></svg
+        >Päivä
+      </button>
+      <button aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20V10m5 10V4m6 16v-7m5 7V7" /></svg
+        >Kuukausi
+      </button>
+      <button aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6.5 3h11v6c0 3.6-2.25 6-5.5 6S6.5 12.6 6.5 9ZM6 5H2.5c0 4 1.5 6.5 5 6.5M18 5h3.5c0 4-1.5 6.5-5 6.5M12 15v4m-5 2h10m-7-2h4"
+          /></svg
+        >Ennätykset
+      </button>
+      <button aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4.5 12a5.2 5.2 0 0 1 9-5M8 1v1M2.5 4l1 1M1 9h1m13-5-1 1M8 20a3.7 3.7 0 0 1 0-7.4 5.7 5.7 0 0 1 11.1.8A3.35 3.35 0 0 1 19 20Z"
+          /></svg
+        >Ennuste
+      </button>
+    </nav>
     <main>
-      <section class="hero">
-        <div id="sky">
-          <div id="scene" aria-hidden="true"></div>
-          <div class="overlay">
-            <div id="stamp"></div>
-            <div id="current" aria-live="polite">Haetaan säätä…</div>
-          </div>
-        </div>
-        <div id="dayTotals"></div>
-        <div id="snowNow"></div>
-        <div class="forecastToggles">
-          <button type="button" aria-expanded="false" aria-controls="hours">
-            Tuntiennuste<i class="chevron"></i>
+      <div class="titleRow">
+        <h1 id="pageTitle">Sääseuranta</h1>
+        <div id="browse">
+          <button id="backToday" hidden>Tänään</button>
+          <button id="prev" aria-label="Edellinen päivä">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" />
+            </svg>
           </button>
-          <button type="button" aria-expanded="false" aria-controls="tenDays">
-            10 päivää<i class="chevron"></i>
+          <button id="next" aria-label="Seuraava päivä">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 5l7 7-7 7" />
+            </svg>
           </button>
         </div>
-      </section>
-      <div id="error" role="status"></div>
-      <section id="hours" hidden>
-        <div id="metrics"></div>
-        <div id="moreToday"></div>
-        <div class="heading">
-          <h2>Tuntiennuste</h2>
-          <div class="switch" id="interval" role="group" aria-label="Aikaväli">
-            <button aria-pressed="true">1 h</button
-            ><button aria-pressed="false">3 h</button>
-          </div>
+      </div>
+      <dialog id="calendar" aria-label="Valitse päivä">
+        <div class="pickerHead">
+          <button id="resetDay">Tänään</button
+          ><button id="cancelDay">Sulje</button>
         </div>
-        <p id="outlook"></p>
-        <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
-        <p class="rangeNote" id="rangeNote"></p>
-      </section>
-      <section id="tenDays" hidden>
-        <h2>10 päivän ennuste</h2>
-        <div class="forecast-head">
-          <span>Päivä</span><span>Sade</span><span>Keski-<br />lämpö</span
-          ><span>Alin / ylin</span>
-        </div>
-        <div id="days"></div>
-      </section>
+        <select id="pickMonth" aria-label="Valitse kuukausi"></select>
+        <div id="pickDays"></div>
+      </dialog>
       <section id="history">
-        <div class="historyHeading">
-          <h2>Säähistoria</h2>
-          <span id="placeName"></span>
-        </div>
-        <div class="switch" id="views" role="group" aria-label="Historiatiedot">
-          <button aria-pressed="true">Tämä päivä</button>
-          <button aria-pressed="false">Kuukausi</button>
-          <button aria-pressed="false">Ennätykset</button>
-        </div>
-
         <p id="snowIssue" class="note" role="status"></p>
         <div id="compare" aria-live="polite"></div>
         <div id="monthly" hidden>
@@ -99,52 +112,108 @@
           </div>
           <div id="past" aria-live="polite"></div>
         </div>
-        <details class="sources">
-          <summary>Lähteet ja tietojen tarkistus</summary>
-          <p id="archiveInfo" class="note"></p>
-          <p>
-            Lämpötilat ja sademäärät perustuvat
-            <a href="https://open-meteo.com/en/docs/historical-weather-api"
-              >Open-Meteon</a
-            >
-            välittämään ECMWF:n ERA5-aineistoon. Luvut ovat alueellisia
-            arvioita. Yksittäisellä sääasemalla tai mökkirannassa sää voi
-            poiketa niistä.
-          </p>
-          <p>
-            Vuodesta 1950 käytetään ERA5-Seamless-aineistoa. Lämpötila tulee
-            ERA5-Landista (noin 11 km) ja sade ERA5:stä (noin 25 km). Vuosina
-            1940–1949 molemmat tulevat ERA5:stä.
-          </p>
-          <p>
-            Vuorokauden keskilämpötila, alin ja ylin lämpötila perustuvat
-            tuntitietoihin. Sademäärä sisältää myös lumen vesiarvon. Uusimmat
-            päivät täydentyvät yleensä noin viiden päivän viiveellä.
-          </p>
-          <p>
-            Ennätykset lasketaan vain saatavilla olevista kokonaisista
-            vuorokausista. Ennusteet eivät vaikuta niihin. Tasatulokset
-            näytetään aineiston tarkkuudella.
-          </p>
-          <div id="sourceLinks"></div>
-          <p>
-            <a href="https://www.ilmatieteenlaitos.fi/lumensyvyyden-mittaus"
-              >Lumensyvyys</a
-            >
-            on Ilmatieteen laitoksen aseman aamuhavainto senttimetreinä. Se
-            kuvaa lumen paksuutta maassa mittauspisteellä. Kylässä lunta voi
-            olla eri määrä.
-          </p>
-          <p id="stationInfo"></p>
-          <p>
-            Havaintopäivä näkyy lumitiedon vieressä. Lumeton maa merkitään
-            lähteessä koodilla −1. Nolla on aseman ilmoittama 0 cm. Viiva
-            tarkoittaa puuttuvaa tietoa. Lumitiedot näytetään lokakuusta
-            toukokuuhun vuodesta 1990 alkaen.
-          </p>
-          <div id="snowLinks"></div>
-        </details>
       </section>
+      <div id="forecastPage" hidden>
+        <section class="hero">
+          <div class="weatherHead">
+            <div id="stamp"></div>
+            <button id="refresh" aria-label="Päivitä sää" title="Päivitä sää">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 5v6h-6M20 10a8 8 0 1 0-1.6 7" />
+              </svg>
+            </button>
+          </div>
+          <div id="current" aria-live="polite">Haetaan säätä…</div>
+          <div id="dayTotals"></div>
+          <div id="snowNow"></div>
+          <div class="forecastToggles">
+            <button type="button" aria-expanded="false" aria-controls="hours">
+              Tuntiennuste<i class="chevron"></i>
+            </button>
+            <button type="button" aria-expanded="false" aria-controls="tenDays">
+              10 päivää<i class="chevron"></i>
+            </button>
+          </div>
+        </section>
+        <div id="error" role="status"></div>
+        <section id="hours" hidden>
+          <div id="metrics"></div>
+          <div id="moreToday"></div>
+          <div class="heading">
+            <h2>Tuntiennuste</h2>
+            <div
+              class="switch"
+              id="interval"
+              role="group"
+              aria-label="Aikaväli"
+            >
+              <button aria-pressed="true">1 h</button
+              ><button aria-pressed="false">3 h</button>
+            </div>
+          </div>
+          <p id="outlook"></p>
+          <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
+          <p class="rangeNote" id="rangeNote"></p>
+        </section>
+        <section id="tenDays" hidden>
+          <h2>10 päivän ennuste</h2>
+          <div class="forecast-head">
+            <span>Päivä</span><span>Sade</span><span>Keski-<br />lämpö</span
+            ><span>Alin / ylin</span>
+          </div>
+          <div id="days"></div>
+        </section>
+      </div>
+      <details class="sources">
+        <summary>Lähteet ja tietojen tarkistus</summary>
+        <p id="archiveInfo" class="note"></p>
+        <p>
+          Lämpötilat ja sademäärät perustuvat
+          <a href="https://open-meteo.com/en/docs/historical-weather-api"
+            >Open-Meteon</a
+          >
+          välittämään ECMWF:n ERA5-aineistoon. Luvut ovat alueellisia arvioita.
+          Yksittäisellä sääasemalla tai mökkirannassa sää voi poiketa niistä.
+        </p>
+        <p>
+          Vuodesta 1950 käytetään ERA5-Seamless-aineistoa. Lämpötila tulee
+          ERA5-Landista (noin 11 km) ja sade ERA5:stä (noin 25 km). Vuosina
+          1940–1949 molemmat tulevat ERA5:stä.
+        </p>
+        <p>
+          Vuorokauden keskilämpötila, alin ja ylin lämpötila perustuvat
+          tuntitietoihin. Sademäärä sisältää myös lumen vesiarvon. Uusimmat
+          päivät täydentyvät yleensä noin viiden päivän viiveellä.
+        </p>
+        <p>
+          Päivän poiminnassa verrataan samaa kalenteripäivää vuodesta 1990.
+          Tavallinen lämpötila tarkoittaa saatavilla olevien vuosien
+          vuorokausikeskilämpötilojen keskiarvoa. Ennuste jää vertailun
+          ulkopuolelle.
+        </p>
+        <p>
+          Ennätykset lasketaan vain saatavilla olevista kokonaisista
+          vuorokausista. Ennusteet eivät vaikuta niihin. Tasatulokset näytetään
+          aineiston tarkkuudella.
+        </p>
+        <div id="sourceLinks"></div>
+        <p>
+          <a href="https://www.ilmatieteenlaitos.fi/lumensyvyyden-mittaus"
+            >Lumensyvyys</a
+          >
+          on Ilmatieteen laitoksen aseman aamuhavainto senttimetreinä. Se kuvaa
+          lumen paksuutta maassa mittauspisteellä. Kylässä lunta voi olla eri
+          määrä.
+        </p>
+        <p id="stationInfo"></p>
+        <p>
+          Havaintopäivä näkyy lumitiedon vieressä. Lumeton maa merkitään
+          lähteessä koodilla −1. Nolla on aseman ilmoittama 0 cm. Viiva
+          tarkoittaa puuttuvaa tietoa. Lumitiedot näytetään lokakuusta
+          toukokuuhun vuodesta 1990 alkaen.
+        </p>
+        <div id="snowLinks"></div>
+      </details>
     </main>
     <footer>
       <a class="toTop" href="#top">Takaisin ylös</a>

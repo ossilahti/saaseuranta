@@ -165,15 +165,21 @@ function recordList(rows, annual, limits = false) {
   );
 }
 function thisDayView(rows, now, snow) {
-  const winter = snowSeason(+now.slice(5, 7));
-  const past = rows.filter((r) => r.day.slice(4) === now.slice(4)).reverse();
+  const suffix = suffixToday();
+  const winter = snowSeason(+suffix.slice(1, 3));
+  const past = rows
+    .filter((r) => r.day.endsWith(suffix) && r.day < now)
+    .reverse();
   const dates = [];
-  for (let y = +now.slice(0, 4) - 1; y >= 1990; y--) {
-    const t = y + now.slice(4);
-    if (date(t).toISOString().startsWith(t)) dates.push(t);
+  for (let y = +now.slice(0, 4); y >= 1990; y--) {
+    const t = y + suffix;
+    if (t < now && date(t).toISOString().startsWith(t)) dates.push(t);
   }
+  const years = dates.slice().reverse();
   const todayRow =
-    forecast?.daily.time[0] === now ? parseDaily(forecast.daily, 0) : null;
+    forecast?.daily.time[0] === now && now.endsWith(suffix)
+      ? parseDaily(forecast.daily, 0)
+      : null;
   const byDay = new Map(past.map((r) => [r.day, r]));
   const maxRain = Math.max(0, ...past.map((r) => r.rain));
   const row = (t, r, isToday = false) => {
@@ -181,7 +187,7 @@ function thisDayView(rows, now, snow) {
     const last = winter
       ? `<td class="snowCell">${showExtremes ? (r ? temp(r.low, 1) + " / " + temp(r.high, 1) : "–") : depthLabel(depth)}</td>`
       : `<td>${r ? temp(r.low, 1) : "–"}</td><td>${r ? temp(r.high, 1) : "–"}</td>`;
-    return `<tr class="${isToday ? "predicted" : ""}"><th scope="row">${t.slice(0, 4)}${isToday ? "<small>Ennuste</small>" : ""}</th><td class="amount"><span style="--pct:${maxRain && r ? Math.min(100, (r.rain / maxRain) * 100) : 0}%">${r ? num(r.rain, 2) : "–"}</span></td><td class="avg">${r ? temp(r.mean, 1) : "–"}</td>${last}</tr>`;
+    return `<tr class="${isToday ? "predicted" : ""}"><th scope="row">${t.slice(0, 4)}${isToday ? "<small>Ennuste</small>" : ""}</th><td class="amount"><span style="--pct:${maxRain && r ? Math.min(100, (r.rain / maxRain) * 100) : 0}%">${r ? mm(r.rain) : "–"}</span></td><td class="avg">${r ? temp(r.mean, 1) : "–"}</td>${last}</tr>`;
   };
   if (!winter && sortBy === "snow") sortBy = "year";
   const tableRows = () => {
@@ -206,14 +212,29 @@ function thisDayView(rows, now, snow) {
     ? "Lumi 1990–2004 Laukaan Äijälästä, vuodesta 2005 Jyväskylän lentoasemalta."
     : "Lumi Kauhavan lentokentältä.";
   const open = $("compare").querySelector(".moreRecords")?.open;
-  $("compare").innerHTML =
-    `<div class="yearHeading"><h3>${dayLabel(now)} eri vuosina</h3><select id="sort" aria-label="Vuosien järjestys"><option value="year">Uusin ensin</option><option value="rain">Sateisin ensin</option><option value="mean">Lämpimin ensin</option><option value="cold">Kylmin ensin</option>${winter ? '<option value="snow">Eniten lunta</option>' : ""}</select></div>
-  ${winter ? `<p class="note stationNote">${stationNote} Viiva tarkoittaa puuttuvaa tietoa.</p>` : ""}
-  <details class="moreRecords" ${open ? "open" : ""}><summary>Päivän ennätykset vuodesta 1990</summary>
-  <p class="note">Sade ja lämpötila · ${past.length} / ${dates.length} aiempaa vuotta</p>
-  ${past.length ? recordList(past, true) + recordList(past, true, true) : ""}
-  ${winter ? snowRecords(snow, place, now, now.slice(4)) : ""}</details>
-  <table class="annual ${winter ? "withSnow" : ""}"><thead><tr><th>Vuosi</th><th>Sade<br>mm</th><th>Keski-<br>lämpö</th>${winter ? '<th><select aria-label="Viimeinen sarake" id="column"><option value="depth">Lumi</option><option value="limits">Alin / ylin</option></select></th>' : "<th>Alin</th><th>Ylin</th>"}</tr></thead><tbody>${tableRows()}</tbody></table>`;
+  $("compare").innerHTML = `<div class="dailyLayout">
+   <div class="leftPane">
+    <article id="insight">
+      <div class="factHead"><span id="factIcon"></span><strong id="factLabel"></strong><button id="factAction" type="button"></button></div>
+      <div id="factNumber"></div>
+      <p id="factText"></p>
+      <div id="annualChart"></div>
+      <p id="chartCaption"></p>
+    </article>
+    <details class="moreRecords" ${open ? "open" : ""}>
+      <summary>Päivän ennätykset<i class="chevron"></i></summary>
+      <p class="note">${past.length} / ${dates.length} vertailuvuotta vuodesta 1990</p>
+      ${past.length ? recordList(past, true) + recordList(past, true, true) : ""}
+      ${winter ? snowRecords(snow, place, now, suffix) : ""}
+    </details>
+   </div>
+   <div class="yearList">
+    <div class="yearHeading"><h2>Vuosivertailu</h2><select id="sort" aria-label="Vuosien järjestys"><option value="year">Uusin ensin</option><option value="rain">Sateisin ensin</option><option value="mean">Lämpimin ensin</option><option value="cold">Kylmin ensin</option>${winter ? '<option value="snow">Eniten lunta</option>' : ""}</select></div>
+    <div class="sheet"><table class="annual ${winter ? "withSnow" : ""}"><thead><tr><th>Vuosi</th><th>Sade</th><th>Keskilämpö</th>${winter ? '<th><select aria-label="Viimeinen sarake" id="column"><option value="depth">Lumi</option><option value="limits">Alin / ylin</option></select></th>' : "<th>Alin</th><th>Ylin</th>"}</tr></thead><tbody>${tableRows()}</tbody></table></div>
+    <p class="note">${winter ? stationNote + " " : ""}Viiva tarkoittaa puuttuvaa tietoa.</p>
+   </div>
+  </div>`;
+  renderFacts(past, years, byDay);
   if (winter) {
     $("column").value = showExtremes ? "limits" : "depth";
     $("column").onchange = () => {
@@ -230,10 +251,11 @@ function thisDayView(rows, now, snow) {
 function allRecords(rows, snow, now) {
   const start = rows[0].day,
     end = rows.at(-1).day;
-  $("compare").innerHTML = `<h3>Ennätykset vuodesta 1990</h3>
-    <p class="note">${fullDate(start)} – ${fullDate(end)}<br>${num(rows.length)} / ${num(dayCount(start, end))} vuorokautta</p>
+  $("compare").innerHTML =
+    `<div class="recordLayout"><div><h2>Sade ja lämpötila</h2>
+    <p class="note">${fullDate(start)} – ${fullDate(end)} · ${num(rows.length)} / ${num(dayCount(start, end))} päivää</p>
     ${recordList(rows, false)}
-    <p class="note">Alueellisen aineiston ääriarvot. Nämä eivät ole virallisia sääasemaennätyksiä.</p>${snowRecords(snow, place, now)}`;
+    <p class="note">Alueellisen sääaineiston ääriarvot. Nämä eivät ole virallisia sääasemaennätyksiä.</p></div><div>${snowRecords(snow, place, now)}</div></div>`;
 }
 function monthly(rows, monthLength, snow, start, now) {
   const winter = +start.slice(0, 4) >= 1990 && snowSeason(+start.slice(5, 7));
@@ -319,10 +341,32 @@ async function historyLoad() {
   const req = ++archiveRequest,
     area = place,
     now = today();
+  $("stationInfo").textContent = area
+    ? "Lankamaan vertailuasema on vuosina 1990–2004 Laukaa Äijälä Hyyppäänmäki (noin 15 km) ja vuodesta 2005 Jyväskylä lentoasema (noin 26 km). Asemien talviolosuhteet voivat poiketa toisistaan."
+    : "Karjanlahden vertailuasema on Kauhava lentokenttä (noin 6 km).";
+  if (historyView === 3) {
+    const snow = await snowSeries(area, now);
+    if (req === archiveRequest) {
+      snowBanner(snow, area, now);
+      snowSource(area, now);
+    }
+    return;
+  }
   const monthView = historyView === 1;
   const target = monthView ? $("past") : $("compare");
-  if (!target.children.length || monthView)
-    target.textContent = "Haetaan historiaa…";
+  const key = [
+    area,
+    now,
+    historyView,
+    historyView === 0 ? suffixToday() : "",
+  ].join("/");
+  if (target.dataset.key !== key || monthView) {
+    target.dataset.key = key;
+    $("sourceLinks").replaceChildren();
+    $("snowIssue").textContent = "";
+    target.replaceChildren();
+  }
+  if (!target.children.length) target.textContent = "Haetaan historiaa…";
   if (+now.slice(0, 4) > +$("year").options[0].value)
     $("year").add(new Option(now.slice(0, 4), now.slice(0, 4)), 0);
   const year = +$("year").value;
@@ -342,19 +386,25 @@ async function historyLoad() {
       }
       return data;
     });
+    // Most comparisons can be read from the bundled years before any live request finishes.
+    if (historyView === 0 && !$("insight")) {
+      Promise.all([snapshot(area), snowFile(area)])
+        .then(([base, years]) => {
+          if (req === archiveRequest && !target.children.length)
+            thisDayView(base.rows, now, { years });
+        })
+        .catch(() => {});
+    }
     const [data, snow] = await Promise.all([
       old ? fetchPeriod(area, start, end) : series(area, now),
       snowTask,
     ]);
     if (req !== archiveRequest) return;
-    $("stationInfo").textContent = area
-      ? "Lankamaan vertailuasema on vuosina 1990–2004 Laukaa Äijälä Hyyppäänmäki (noin 15 km) ja vuodesta 2005 Jyväskylä lentoasema (noin 26 km). Asemien talviolosuhteet voivat poiketa toisistaan."
-      : "Karjanlahden vertailuasema on Kauhava lentokenttä (noin 6 km).";
     $("snowIssue").textContent =
       snow.failed &&
       !old &&
       (!monthView || (snowSeason(month) && !snow.years[year]))
-        ? "Kaikkia lumitietoja ei saatu. Voit yrittää uudelleen sivun päivityspainikkeella."
+        ? "Kaikkia lumitietoja ei saatu. Päivitä sivu ja yritä uudelleen."
         : "";
     const { rows } = data;
     $("archiveInfo").textContent =

@@ -1,252 +1,945 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --paper: #fff;
+  --ink: #131316;
+  --sub: #66666e;
+  --quiet: #77777f;
+  --hair: #dfdfe4;
+  --wash: #efeff4;
+  --blue: #006bdc;
+  --bar: #8ac2ff;
+  --selected: #007aff;
+  --hot: #ffac73;
+  --accent: #c34d06;
+  --glass: rgba(251, 251, 253, 0.92);
+  --radius: 19px;
+  font:
+    100%/1.35 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000;
+    --paper: #1c1c1e;
+    --ink: #fafafa;
+    --sub: #b1b1b8;
+    --quiet: #a3a3aa;
+    --hair: #39393d;
+    --wash: #313136;
+    --blue: #58adff;
+    --bar: #316ba9;
+    --selected: #57b1ff;
+    --hot: #af6935;
+    --accent: #ffab65;
+    --glass: rgba(27, 27, 30, 0.92);
+  }
+}
 * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
-:root {
-  font:
-    16px/1.45 system-ui,
-    -apple-system,
-    sans-serif;
-  color: #142e4b;
-  background: #f3f7fb;
-  --blue: #136ac6;
-  --muted: #526984;
-  --line: #e6edf5;
+[hidden],
+:empty:is(#error, #snowIssue, #snowNow) {
+  display: none !important;
 }
 body {
-  max-width: 1072px;
+  max-width: 1024px;
   margin: auto;
-  padding: 0 24px;
-}
-header,
-.heading,
-.switch,
-button,
-h1,
-.filters,
-.row,
-.reading,
-.detail,
-#stamp,
-.stat {
-  display: flex;
-  align-items: center;
-}
-header,
-.heading,
-.detail {
-  justify-content: space-between;
-}
-header {
-  margin: 26px 0 22px;
-}
-h1,
-h2 {
-  margin: 0;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-}
-h1 {
-  gap: 10px;
-  font-size: 1.6rem;
-}
-h2 {
-  font-size: 1.28rem;
+  padding: 0 32px 26px;
+  position: relative;
 }
 button,
 select {
-  font: inherit;
-  color: inherit;
   cursor: pointer;
+  border: none;
   background: none;
-  border: 0;
-  border-radius: 11px;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  min-height: 44px;
+}
+button {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-weight: 600;
+  gap: 6px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 button:focus-visible,
 select:focus-visible,
+a:focus-visible,
+summary:focus-visible,
 [tabindex]:focus-visible {
-  outline: 3px solid #1964bc;
-  outline-offset: 1px;
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
-button svg,
-.stat svg {
-  width: 21px;
-  height: 21px;
+button:active,
+summary:active {
+  opacity: 0.62;
+}
+svg:not(.weather, .chart, .rain svg) {
+  width: 22px;
+  height: 22px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+  flex-shrink: 0;
 }
-.switch {
-  background: #e5edf6;
-  padding: 4px;
-  border-radius: 15px;
-  color: #49627e;
-}
-.switch button {
-  padding: 10px 24px;
-  flex: 1;
-}
-.switch button[aria-pressed="true"] {
-  background: white;
+select {
+  appearance: none;
+  max-width: 100%;
+  padding-right: 21px;
   color: var(--blue);
-  box-shadow: 0 2px 6px #29466c18;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%230078ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    right center/14px no-repeat;
 }
-section {
-  background: white;
-  border-radius: 22px;
-  box-shadow:
-    0 3px 14px #34567908,
-    0 0 0 1px #244f7710;
-  padding: 24px;
-  min-width: 0;
+option {
+  background: var(--paper);
+  color: var(--ink);
 }
-main,
-.lower {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 100%;
+h1,
+h2,
+h3,
+p {
+  margin: 0;
 }
-.lower {
-  grid-template-columns: 1.18fr 1fr;
-  align-items: start;
+h1,
+h2,
+h3 {
+  letter-spacing: -0.035em;
+  line-height: 1.14;
 }
-.hero {
-  padding: 0;
-  overflow: hidden;
+h1 {
+  font-size: clamp(2rem, 4vw, 2.54rem);
+  letter-spacing: -0.045em;
 }
-#sky {
-  position: relative;
-  background: #b8dffe;
-  isolation: isolate;
-  min-height: 290px;
-}
-#scene,
-#scene svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-}
-.overlay {
-  padding: 28px 36px 62px;
-}
-#stamp {
-  font-size: 1rem;
-  font-weight: 550;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-#stamp span {
-  font-weight: 450;
-}
-#refresh {
-  position: absolute;
-  right: 22px;
-  top: 20px;
-  background: #ffffff85;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-}
-#refresh:hover {
-  background: #fff;
-}
-#refresh:disabled svg {
-  animation: roll 1s linear infinite;
-}
-@keyframes roll {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.reading {
-  gap: 18px;
-  margin: 12px 0 6px;
-}
-.reading strong {
-  font-size: 5.8rem;
-  line-height: 1.07;
-  font-weight: 550;
-  letter-spacing: -0.065em;
-}
-.reading .weather {
-  width: 94px;
-  height: 88px;
-  filter: drop-shadow(0 4px 5px #4776a62b);
-}
-#current b {
-  font-size: 1.45rem;
-  font-weight: 620;
-  letter-spacing: -0.02em;
-}
-.feels {
-  font-size: 1.06rem;
-  margin-top: 3px;
-}
-#metrics {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 21px 0;
-}
-.stat {
-  justify-content: center;
-  gap: 14px;
-}
-.stat + .stat {
-  border-left: 1px solid var(--line);
-}
-.stat svg {
-  width: 28px;
-  height: 28px;
-  color: #257bd7;
+h2,
+h3 {
+  font-size: 1.34rem;
 }
 small,
 .note,
-footer,
-.detail {
+#error,
+.rangeNote {
+  color: var(--sub);
   font-size: 0.875rem;
-  color: var(--muted);
+  line-height: 1.45;
 }
-.stat strong {
-  display: block;
-  font-size: 1.18rem;
-  font-weight: 600;
+.note,
+#error {
+  margin: 10px 0;
 }
-#error:empty {
+#snowIssue,
+#error {
+  color: var(--accent);
+}
+#compare > button,
+#past > button,
+.note button {
+  color: var(--blue);
+  margin-left: 8px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  min-height: 50px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
   display: none;
 }
-#error {
-  background: #fff2db;
-  padding: 14px;
+.chevron {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  transform: rotate(45deg);
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  opacity: 0.65;
+  margin: -4px 3px 0 0;
+}
+[aria-expanded="true"] .chevron,
+details[open] > summary > .chevron {
+  transform: rotate(225deg);
+  margin-top: 4px;
+}
+header,
+.titleRow,
+.yearHeading,
+.heading,
+.weatherHead,
+.pickerHead,
+.detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  height: 82px;
+}
+.titleRow,
+.yearHeading {
+  flex-wrap: wrap;
+}
+#browse {
+  margin-left: auto;
+}
+.location,
+#nowButton,
+#nowLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  letter-spacing: -0.022em;
+}
+.location {
+  position: relative;
+  min-height: 44px;
+  font-size: 1.125rem;
+}
+.location strong {
+  font-weight: 600;
+}
+.location select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.location:focus-within {
+  outline: 2px solid var(--blue);
+  border-radius: 8px;
+}
+.location svg:first-child {
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  fill: currentColor;
+}
+.location svg:nth-of-type(2),
+#nowButton svg:not(.weather),
+#chooseDate svg {
+  color: var(--sub);
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.5;
+}
+#nowButton {
+  gap: 2px;
+  font-size: 1.08rem;
+  font-weight: 550;
+}
+#nowLabel .weather {
+  width: 30px;
+  height: 30px;
+}
+#views {
+  position: absolute;
+  top: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+#views button {
+  font-weight: 550;
+  letter-spacing: -0.016em;
+  color: var(--sub);
+  font-size: 0.98rem;
+}
+#views svg {
+  width: 20px;
+  height: 20px;
+}
+#views button[aria-pressed="true"] {
+  color: var(--blue);
+}
+.titleRow {
+  margin: 20px 0 22px;
+  gap: 6px;
+  min-height: 46px;
+}
+#chooseDate {
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  gap: 10px;
+}
+#chooseDate svg {
+  width: 18px;
+  height: 18px;
+}
+#browse {
+  display: flex;
+  align-items: center;
+}
+#browse button {
+  color: var(--blue);
+  min-width: 44px;
+}
+#backToday {
+  margin-right: 10px;
+}
+#browse svg {
+  stroke-width: 2.4;
+}
+#calendar {
+  width: min(360px, 92vw);
+  padding: 16px 18px 24px;
+  border: 0;
+  border-radius: 22px;
+  color: var(--ink);
+  background: var(--paper);
+}
+#calendar::backdrop {
+  background: #0005;
+  backdrop-filter: blur(4px);
+}
+.pickerHead button {
+  color: var(--blue);
+}
+#pickMonth {
+  font-weight: 600;
+  font-size: 1.18rem;
+  color: var(--ink);
+}
+#pickDays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 10px;
+}
+#pickDays button {
   border-radius: 14px;
 }
-#hours {
-  padding: 19px 0 12px;
+#pickDays button[aria-pressed="true"] {
+  background: var(--blue);
+  color: var(--paper);
 }
-.heading {
-  padding: 0 24px;
+.dailyLayout,
+.recordLayout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  align-items: start;
 }
-#interval {
+.dailyLayout > *,
+.recordLayout > * {
+  min-width: 0;
+}
+.leftPane {
+  position: sticky;
+  top: 22px;
+}
+#insight,
+.moreRecords,
+.sheet,
+.hero,
+#hours,
+#tenDays,
+.recordList,
+.snowRecord,
+#past,
+.filters {
+  background: var(--paper);
+  border-radius: var(--radius);
+}
+#insight {
+  padding: 14px 22px 18px;
+}
+.factHead {
+  display: flex;
+  align-items: center;
+  color: var(--blue);
+  gap: 5px;
+}
+.factHead strong {
+  font-size: 1.03rem;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+#factIcon {
+  display: flex;
+  margin-left: -3px;
+}
+#factIcon svg {
+  width: 21px;
+}
+#factAction {
+  margin-left: auto;
+  min-width: 44px;
+  gap: 2px;
+  color: var(--blue);
+  font-size: 0.92rem;
+}
+#factAction svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.2;
+}
+.warmFact .factHead {
+  color: var(--accent);
+}
+#factNumber {
+  font-size: 3.6rem;
+  line-height: 1.05;
+  letter-spacing: -0.061em;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#factNumber span {
+  font-size: 1.7rem;
+  color: var(--sub);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+#factText {
+  margin-top: 9px;
+  min-height: 2.76em;
+  font-size: 1.08rem;
+  line-height: 1.38;
+  color: var(--sub);
+  letter-spacing: -0.017em;
+  text-wrap: pretty;
+}
+#factText b {
+  color: var(--ink);
+  font-weight: 600;
+}
+#annualChart {
+  padding: 20px 38px 29px 0;
+}
+.plotFrame {
+  position: relative;
+  height: 180px;
+}
+.gridLine {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed var(--hair);
+  height: 0;
+}
+.gridLine.zero {
+  border-top-style: solid;
+  border-color: var(--quiet);
+  opacity: 0.7;
+}
+.gridLine span {
+  position: absolute;
+  left: 100%;
+  margin-left: 6px;
+  transform: translateY(-52%);
+  font-size: 0.78rem;
+  color: var(--sub);
+}
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  touch-action: pan-y;
+  user-select: none;
+}
+.bars button {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  align-items: initial;
+}
+.bars i {
+  position: absolute;
+  width: 70%;
+  max-width: 22px;
+  border-radius: 5px;
+  min-height: 2px;
+  background: var(--bar);
+}
+.bars .warmBar i {
+  background: var(--hot);
+}
+.bars [aria-pressed="true"] i,
+.bars button:hover i {
+  background: var(--selected);
+}
+.bars .warmBar[aria-pressed="true"] i,
+.bars .warmBar:hover i {
+  background: var(--accent);
+}
+.bars button:disabled {
+  cursor: default;
+}
+.bars button:disabled i {
+  background: var(--quiet);
+  opacity: 0.6;
+}
+.years {
+  position: absolute;
+  top: 100%;
+  width: 100%;
+  margin-top: 9px;
+  font-size: 0.8rem;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.years span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.years span:first-child {
+  transform: none;
+  left: 0 !important;
+}
+.years span:last-child {
+  transform: translateX(-100%);
+  left: 100% !important;
+}
+#chartCaption {
+  font-size: 0.84rem;
+  text-align: center;
+  color: var(--sub);
+  margin-top: 11px;
+}
+.moreRecords {
+  margin-top: 14px;
+  padding: 0 19px;
+}
+.moreRecords summary {
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.moreRecords > summary .chevron {
+  transform: rotate(-45deg);
+  color: var(--quiet);
+  margin-top: 0;
+}
+.moreRecords[open] > summary .chevron {
+  transform: rotate(45deg);
+}
+.moreRecords[open] {
+  padding-bottom: 8px;
+}
+#sort {
+  font-size: 0.96rem;
+  text-align-last: right;
+  min-width: 0;
+}
+.yearHeading {
+  margin: -7px 3px 7px;
+}
+.sheet {
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.012em;
+}
+td,
+th {
+  padding: 0;
+  text-align: right;
+  font-size: 0.99rem;
+  font-weight: 400;
+  white-space: nowrap;
+  height: 46px;
+}
+th:first-child {
+  text-align: left;
+}
+thead th {
+  font-weight: 500;
+  color: var(--sub);
+  font-size: 0.86rem;
+}
+tbody td,
+tbody th {
+  border-top: 1px solid var(--hair);
+}
+tbody th {
+  font-weight: 550;
+}
+.annual .predicted :is(th, td) {
+  color: var(--blue);
+  height: 59px;
+  font-weight: 600;
+}
+.predicted small {
+  display: block;
+  color: var(--blue);
+  font-size: 0.77rem;
+  font-weight: 450;
+}
+.annual .avg {
+  font-weight: 550;
+}
+.annual .amount {
+  color: var(--blue);
+}
+.annual .snowCell,
+.annual td:nth-child(n + 4) {
+  color: var(--sub);
+}
+#column {
+  width: auto;
+  text-align-last: right;
+  font-size: 0.88rem;
+}
+.yearList > .note {
+  padding: 0 8px;
+}
+.recordList,
+.snowRecord {
+  padding: 0 18px;
+}
+.record {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 15px 0;
+}
+.record + .record,
+.moreRecords .recordList + .recordList {
+  border-top: 1px solid var(--hair);
+}
+.record b {
+  white-space: nowrap;
+  font-size: 1.26rem;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.record.cold b,
+.record.wet b {
+  color: var(--blue);
+}
+.record.warm b {
+  color: var(--accent);
+}
+.stamp {
+  font-size: 0.88rem;
+  color: var(--sub);
+  margin-top: 4px;
+}
+.stamp summary {
+  min-height: 28px;
+  color: var(--blue);
+}
+.snowRecord {
+  padding-block: 16px;
+  margin: 12px 0;
+}
+.snowRecord strong {
+  font-weight: 550;
+}
+.snowRecord .detail strong {
+  color: var(--blue);
+  font-size: 1.3rem;
+}
+.moreRecords .recordList,
+.moreRecords .snowRecord {
+  padding-inline: 0;
+}
+.moreRecords h3 {
+  margin-top: 18px;
+}
+.recordLayout > div:first-child > h2 {
+  margin-bottom: 5px;
+}
+.recordLayout .recordList {
+  margin-top: 14px;
+}
+.detail {
+  margin: 12px 0;
+  gap: 8px;
+}
+.detail strong {
+  font-weight: 550;
+  white-space: nowrap;
+}
+#forecastPage,
+#monthly {
+  max-width: 690px;
+  margin: auto;
+}
+.filters {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 19px;
+  margin-bottom: 14px;
+}
+.filters select {
+  font-size: 1.12rem;
+  font-weight: 550;
+}
+#past {
+  padding: 20px;
+}
+.pair,
+#dayTotals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  color: var(--sub);
+  font-size: 0.94rem;
+}
+.pair b,
+#dayTotals strong {
+  font-size: 1.58rem;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  display: block;
+}
+.pair div + div,
+#dayTotals div + div {
+  border-left: 1px solid var(--hair);
+}
+.pair div:first-child b,
+#dayTotals div:first-child strong {
+  color: var(--blue);
+}
+#past > .note {
+  text-align: center;
+}
+.switch,
+.forecastToggles {
+  background: var(--wash);
+  display: flex;
+  gap: 2px;
   padding: 3px;
-  background: #edf3f9;
   border-radius: 11px;
 }
-#interval button {
-  padding: 7px 16px;
-  font-size: 0.925rem;
+.switch button,
+.forecastToggles button {
+  font-weight: 550;
+  flex: 1;
+  padding: 5px 10px;
+  font-size: 0.92rem;
+  min-height: 36px;
   border-radius: 9px;
   white-space: nowrap;
 }
+.switch [aria-pressed="true"],
+.forecastToggles [aria-expanded="true"] {
+  background: var(--paper);
+  box-shadow: 0 1px 5px #0002;
+}
+#graphMode {
+  margin: 20px 0;
+}
+#plot .detail {
+  font-size: 0.89rem;
+  color: var(--sub);
+}
+.graph {
+  display: flex;
+  position: relative;
+  height: 180px;
+  background: repeating-linear-gradient(var(--hair) 0 1px, transparent 1px 25%);
+  touch-action: pan-y;
+}
+.graph button,
+.dates span {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.graph .zero {
+  position: absolute;
+  width: 100%;
+  height: 1px;
+  background: var(--quiet);
+}
+.graph i {
+  max-width: 26px;
+  position: absolute;
+  width: 69%;
+  border-radius: 6px;
+  background: var(--bar);
+  min-height: 2px;
+}
+.graph i.positive {
+  background: var(--hot);
+}
+.graph button[aria-pressed="true"] i {
+  background: var(--selected);
+}
+.graph button[aria-pressed="true"] i.positive {
+  background: var(--accent);
+}
+.graph .missing {
+  color: var(--sub);
+}
+.dates {
+  display: flex;
+  margin-top: 6px;
+  color: var(--sub);
+  font-size: 0.79rem;
+}
+#day {
+  margin-top: 15px;
+  border-bottom: 1px solid var(--hair);
+  width: 100%;
+  font-weight: 550;
+}
+#picked .detail:last-child {
+  margin-bottom: 0;
+}
+.sources {
+  max-width: 690px;
+  margin: 24px auto;
+  color: var(--sub);
+  font-size: 0.91rem;
+  line-height: 1.5;
+}
+.sources summary {
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+}
+.sources summary:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin-bottom: 3px;
+}
+.sources[open] summary:after {
+  transform: rotate(225deg);
+  margin: 4px 0 0;
+}
+.sources p {
+  margin: 10px 0;
+}
+.sources a {
+  color: var(--blue);
+}
+#sourceLinks a,
+#snowLinks a {
+  display: block;
+  padding: 5px 0;
+}
+#snowLinks select {
+  margin-left: 10px;
+}
+footer {
+  text-align: center;
+  color: var(--sub);
+  font-size: 0.84rem;
+}
+.toTop {
+  display: block;
+  color: var(--blue);
+  text-decoration: none;
+  font-size: 0.95rem;
+  margin-bottom: 15px;
+}
+.hero,
+#hours,
+#tenDays {
+  padding: 18px 20px;
+  margin-top: 16px;
+}
+.weatherHead {
+  color: var(--sub);
+  margin-top: -10px;
+}
+#refresh {
+  color: var(--blue);
+  width: 44px;
+  margin-right: -10px;
+}
+#current {
+  text-align: center;
+  margin: 15px 0 24px;
+  font-size: 1.15rem;
+}
+.weather {
+  width: 37px;
+  height: 34px;
+  overflow: visible;
+}
+.reading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.reading strong {
+  font-size: 3.7rem;
+  font-weight: 550;
+  letter-spacing: -0.06em;
+}
+.reading .weather {
+  width: 66px;
+  height: 62px;
+}
+#dayTotals small {
+  font-size: 0.92rem;
+}
+#snowNow {
+  border-top: 1px solid var(--hair);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 15px;
+}
+#snowNow small {
+  display: block;
+}
+.forecastToggles {
+  margin-top: 20px;
+}
+.forecastToggles .chevron {
+  display: none;
+}
+#metrics {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+}
+.stat small,
+.stat strong {
+  display: block;
+}
+.stat svg {
+  color: var(--blue);
+}
+#moreToday {
+  border-bottom: 1px solid var(--hair);
+  margin: 18px 0;
+}
+#interval button {
+  min-width: 50px;
+}
 #strip {
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #dbe5f1 transparent;
-  padding: 15px 14px 6px;
+  margin: 0 -12px;
+  padding: 13px 0;
+}
+#outlook {
+  color: var(--sub);
+  margin-top: 10px;
+  font-size: 0.95rem;
 }
 .track {
   display: flex;
@@ -258,1217 +951,362 @@ footer,
   display: grid;
   justify-items: center;
   gap: 5px;
-  width: 83px;
+  width: 75px;
   flex: 1;
-  color: var(--muted);
-  font-size: 0.925rem;
-  padding: 8px 0;
+  font-size: 0.94rem;
+  color: var(--sub);
+  padding: 10px 0;
+  font-variant-numeric: tabular-nums;
 }
 .hour:first-child {
-  background: #ecf5ff;
-  border-radius: 14px;
-  color: var(--blue);
-  font-weight: 600;
-}
-.weather {
-  width: 40px;
-  height: 36px;
-  overflow: visible;
+  border-radius: 12px;
+  background: var(--wash);
+  font-weight: 550;
 }
 .hour b {
-  color: #132d4b;
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin-bottom: 42px;
+  color: var(--ink);
+  font-size: 1.11rem;
+  margin-bottom: 44px;
 }
 .chart {
   width: 100%;
   height: 40px;
   position: absolute;
-  bottom: 32px;
+  bottom: 61px;
   left: 0;
   pointer-events: none;
+}
+.hourAmount {
+  color: var(--blue);
+  font-weight: 550;
+  font-size: 0.91rem;
 }
 .rain {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.875rem;
-  color: #176dc3;
-  white-space: nowrap;
+  font-size: 0.84rem;
 }
 .rain svg {
-  height: 14px;
-  width: 11px;
-  fill: #449af0;
+  height: 13px;
+  width: 10px;
+  fill: var(--blue);
 }
-#days,
-.filters {
-  margin-top: 19px;
-}
-.row {
+.row,
+.forecast-head {
   display: grid;
-
-  min-height: 56px;
-  font-size: 1rem;
-  gap: 6px;
-}
-.row span:first-child {
-  font-weight: 560;
-}
-.row .weather {
-  width: 33px;
-  height: 32px;
-}
-.row b {
-  font-weight: 600;
-}
-.filters {
-  gap: 10px;
-}
-select {
-  appearance: none;
-  min-height: 44px;
-  border: 1px solid #d5e0ed;
-  padding: 8px 32px 8px 12px;
-  background: white
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7 5 5 5-5' fill='none' stroke='%2334526a' stroke-width='2'/%3E%3C/svg%3E")
-    no-repeat right 10px center/18px;
-}
-#month {
-  flex: 1;
-  min-width: 0;
-}
-#past {
-  margin: 20px 0;
-}
-.detail {
-  margin: 10px 0;
-}
-.detail strong {
-  font-size: 1rem;
-  color: #173857;
-}
-.graph {
-  display: flex;
-  height: 150px;
-  position: relative;
-  margin: 22px 0 6px;
-  background: repeating-linear-gradient(#ebf2fa 0 1px, transparent 1px 25%);
-  border-bottom: 1px solid var(--line);
-}
-.graph button {
-  flex: 1;
-  position: relative;
-  padding: 0;
-  min-width: 0;
-}
-.graph i {
-  position: absolute;
-  width: 65%;
-  border-radius: 8px;
-  background: #93c9fb;
-}
-.graph [aria-pressed="true"] i,
-.graph button:hover i {
-  background: #1266c5;
-}
-#day {
-  width: 100%;
-  margin: 12px 0 3px;
-}
-.note {
-  margin: 0;
-}
-footer {
-  text-align: center;
-  padding: 24px 0 36px;
-}
-a {
-  color: inherit;
-}
-@media (max-width: 850px) {
-  .lower {
-    grid-template-columns: 100%;
-  }
-  .stat {
-    gap: 7px;
-  }
-  .stat svg {
-    width: 23px;
-  }
-}
-@media (max-width: 680px) {
-  body {
-    padding: 0 14px;
-  }
-  header {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-    margin: 18px 0 14px;
-  }
-  h1 {
-    font-size: 1.36rem;
-    gap: 7px;
-  }
-  h1 img {
-    width: 35px;
-    height: 35px;
-  }
-  h2 {
-    font-size: 1.14rem;
-  }
-  .switch button {
-    padding: 11px 4px;
-    gap: 6px;
-  }
-  main,
-  .lower {
-    gap: 14px;
-  }
-  section {
-    border-radius: 18px;
-    padding: 18px 16px;
-  }
-  #sky {
-    min-height: 284px;
-  }
-  .overlay {
-    padding: 21px 18px 96px;
-  }
-  #stamp {
-    font-size: 0.875rem;
-    gap: 4px;
-    padding-right: 28px;
-  }
-  #refresh {
-    top: 12px;
-    right: 10px;
-    width: 39px;
-    height: 39px;
-  }
-  .reading {
-    gap: 12px;
-    margin: 16px 0 5px;
-  }
-  .reading strong {
-    font-size: 4.15rem;
-  }
-  .reading .weather {
-    width: 68px;
-    height: 64px;
-  }
-  #current b {
-    font-size: 1.2rem;
-  }
-  .feels {
-    font-size: 0.97rem;
-  }
-  #metrics {
-    padding: 15px 0;
-  }
-  .stat {
-    flex-direction: column;
-    gap: 4px;
-    text-align: center;
-  }
-  .stat small {
-    font-size: 0.81rem;
-  }
-  .stat strong {
-    font-size: 0.99rem;
-    margin-top: 2px;
-  }
-  #hours {
-    padding: 14px 0 7px;
-  }
-  .heading {
-    padding: 0 16px;
-  }
-  #interval button {
-    padding: 8px 13px;
-  }
-  #strip {
-    padding: 10px 8px 4px;
-  }
-  .hour {
-    width: 66px;
-  }
-  .row {
-    gap: 4px;
-    font-size: 0.94rem;
-  }
-  .row .weather {
-    width: 29px;
-  }
-}
-@media (max-width: 370px) {
-  body {
-    padding: 0 8px;
-  }
-  .stat strong {
-    font-size: 0.87rem;
-  }
-  .row {
-    gap: 2px;
-  }
-  section {
-    padding: 16px 10px;
-  }
-  .switch button {
-    font-size: 0.9rem;
-  }
-}
-header {
-  position: relative;
-  gap: 20px;
-}
-header h1 {
-  margin-right: auto;
-}
-.skip,
-.historyHeading a {
-  color: var(--blue);
-  text-decoration: none;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 0.94rem;
-}
-.skip svg {
-  width: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.9;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-#history {
-  scroll-margin: 12px;
-}
-#sky.night {
-  color: white;
-  text-shadow: 0 1px 5px #142b6455;
-}
-.night #refresh {
-  background: #ffffff21;
-  color: white;
-}
-.night #refresh:hover {
-  background: #ffffff42;
-}
-.night .reading .weather {
-  filter: drop-shadow(0 3px 8px #0e224863);
-}
-.limits {
-  display: flex;
-  gap: 15px;
-  margin-top: 8px;
-  font-size: 1rem;
-}
-.limits strong {
-  font-weight: 650;
-}
-.overlay {
-  padding-bottom: 42px;
-}
-#current .reading .weather {
-  max-width: 24%;
-}
-#outlook {
-  margin: 8px 24px 0;
-  color: var(--muted);
-  font-size: 0.96rem;
-}
-#outlook:empty {
-  display: none;
-}
-.historyHeading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: -9px;
-}
-.historyHeading a {
-  font-size: 0.875rem;
-}
-#views {
-  margin: 12px 0 16px;
-}
-#views button {
-  padding: 9px 5px;
-  font-size: 0.97rem;
-}
-#compare {
-  padding: 5px 0 15px;
-}
-#compare button {
-  padding: 12px 0;
-  color: var(--blue);
-}
-details + details {
-  border-top: 1px solid var(--line);
-}
-summary {
-  cursor: pointer;
-  list-style: none;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary:focus-visible {
-  outline: 2px solid var(--blue);
-  border-radius: 8px;
-}
-.chevron {
-  width: 8px;
-  height: 8px;
-  border: solid var(--muted);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-  margin: 0 auto 4px;
-  transition: transform 0.18s;
-}
-details[open] .chevron {
-  transform: rotate(225deg);
-  margin: 5px auto 0;
-}
-details[open] summary {
-  color: var(--blue);
-}
-.panel {
-  padding: 14px;
-  border-radius: 14px;
-  background: #f3f8fd;
-  margin-bottom: 12px;
-}
-.panel .detail {
-  margin: 7px 0;
-}
-table {
-  width: 100%;
-  border-spacing: 0;
+  grid-template-columns: 1.32fr 32px 1.2fr 1.2fr 1.45fr 13px;
+  gap: 4px;
   text-align: right;
-  font-size: 0.94rem;
-  margin: 10px 0;
+  font-size: 1rem;
+  min-height: 56px;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-td,
-th {
-  padding: 8px 0;
-  white-space: nowrap;
+.row .weather,
+.panel .weather {
+  width: 29px;
+  height: 27px;
 }
-tbody tr > * {
-  border-top: 1px solid #dfe9f3;
-}
-th {
-  font-weight: 600;
-}
-thead th {
-  font-weight: 500;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-th:first-child {
+.row > *:first-child,
+.forecast-head span:first-child {
   text-align: left;
 }
-.panel .weather {
-  width: 30px;
-  height: 26px;
-  vertical-align: middle;
-}
-#compare table {
-  margin: 16px 0;
-}
-#compare td,
-#compare th {
-  padding: 12px 3px;
-}
-#past button:not(.graph button) {
-  color: var(--blue);
-  padding: 10px 0;
-}
-@media (max-width: 850px) {
-  header {
-    gap: 10px;
-  }
-  #places button {
-    padding-inline: 12px;
-  }
-  h1 {
-    font-size: 1.38rem;
-  }
-}
-@media (max-width: 680px) {
-  header {
-    gap: 14px;
-  }
-  .skip {
-    position: absolute;
-    right: 4px;
-    top: -4px;
-  }
-  .overlay {
-    padding-bottom: 72px;
-  }
-  #outlook {
-    margin: 8px 16px 0;
-    font-size: 0.92rem;
-  }
-  #places button {
-    padding-inline: 2px;
-  }
-  .panel {
-    padding: 12px 10px;
-  }
-  .limits {
-    font-size: 0.96rem;
-  }
-  .historyHeading {
-    margin-top: -6px;
-  }
-}
-@media (max-width: 370px) {
-  .reading strong {
-    font-size: 3.6rem;
-  }
-  #compare td,
-  #compare th {
-    padding-inline: 1px;
-  }
-  table {
-    font-size: 0.875rem;
-  }
-  .skip {
-    font-size: 0.86rem;
-  }
-}
-.graph {
-  touch-action: pan-y;
-  user-select: none;
-}
-.dates {
-  display: flex;
-  font-size: 0.79rem;
-  color: var(--muted);
-  margin: 0 0 7px;
-}
-.dates span {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-}
-.chevron {
-  width: 7px;
-  height: 7px;
-}
-#dayTotals:not(:empty),
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  text-align: center;
-  padding: 14px 0 10px;
-  background: #edf6ff;
-  color: #315b85;
-  font-size: 0.91rem;
-}
-#dayTotals strong,
-.pair b {
-  display: block;
-  color: #112e51;
-  font-size: 1.4rem;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-#dayTotals div:first-child strong,
-.pair div:first-child b,
-.amount {
-  color: #096ac3;
-}
-#dayTotals > small {
-  grid-column: 1/-1;
-  margin-top: 6px;
-  font-size: 0.81rem;
-}
-#dayTotals div + div,
-.pair div + div {
-  border-left: 1px solid #c9dff3;
-}
-#dayTotals div small {
-  font-weight: 550;
-  font-size: 0.95rem;
-  color: inherit;
-}
-#metrics {
-  padding: 14px 0;
-}
-#metrics:empty {
-  display: none;
-}
-.hourAmount {
-  font-weight: 650;
-  font-size: 0.91rem;
-  color: #1568b6;
-  white-space: nowrap;
-}
-.chart {
-  bottom: 59px;
-}
-summary.row,
 .forecast-head {
-  display: grid;
-  grid-template-columns: 1.25fr 32px 1.12fr 1fr 1.36fr 13px;
-  gap: 5px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.forecast-head {
-  font-size: 0.875rem;
-  line-height: 1.2;
-  color: var(--muted);
-  margin: 22px 0 0;
   align-items: end;
+  color: var(--sub);
+  line-height: 1.1;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
 }
 .forecast-head span:first-child {
   grid-column: span 2;
 }
-.forecast-head span:first-child,
-.row span:first-child {
-  text-align: left;
+#days details + details {
+  border-top: 1px solid var(--hair);
 }
-#days {
-  margin-top: 5px;
+.row .ends {
+  color: var(--sub);
+  font-size: 0.88rem;
 }
 .row .amount {
-  font-weight: 610;
+  color: var(--blue);
 }
-.ends {
-  color: var(--muted);
-  font-size: 0.91rem;
-}
-.row i {
-  justify-self: end;
-}
-#views button {
-  white-space: nowrap;
-  font-size: 0.9rem;
-  min-height: 44px;
-  padding-inline: 4px;
-}
-#archiveInfo {
-  margin: 0 0 10px;
-}
-#compare h3 {
-  margin: 0 0 3px;
-  font-size: 1.24rem;
-  letter-spacing: -0.03em;
-}
-.recordList {
-  margin: 16px 0 20px;
-  display: grid;
-  gap: 8px;
-}
-.record {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.97rem;
-  font-weight: 550;
-  gap: 4px;
-  line-height: 1.34;
-  padding: 11px 14px;
+.panel {
+  padding: 15px;
   border-radius: 12px;
-  background: #edf6ff;
+  background: var(--bg);
+  margin-bottom: 16px;
 }
-.record b {
-  white-space: nowrap;
-  font-size: 1.2rem;
-  color: #0c64b4;
-}
-.record.warm {
-  background: #fff3e8;
-}
-.record.warm b {
-  color: #ad4609;
-}
-.record.cold {
-  background: #f0f0fe;
-}
-.record.cold b {
-  color: #4949aa;
-}
-.record .stamp {
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 450;
-  margin-top: 3px;
-}
-.record summary {
-  text-decoration: underline;
-}
-.sorting {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.94rem;
-  color: var(--muted);
-}
-.sorting select {
-  color: #183851;
-  font-size: 1rem;
-}
-#compare table {
-  table-layout: fixed;
-  margin: 8px 0 0;
-}
-.annual th:first-child {
-  width: 21%;
-}
-.annual th:nth-child(2) {
-  width: 21%;
-}
-.annual th:nth-child(3) {
-  width: 22%;
-}
-.annual thead {
-  line-height: 1.1;
-}
-.annual thead th {
-  vertical-align: bottom;
-}
-.annual .predicted {
-  background: #edf6ff;
-}
-.predicted small {
-  display: block;
-  font-weight: 500;
-  font-size: 0.775rem;
-}
-.annual td {
-  color: var(--muted);
-}
-.annual .avg,
-.annual .amount {
-  font-weight: 650;
-  color: #122c48;
-  font-size: 1rem;
-}
-.annual .amount span {
-  display: block;
-  background: linear-gradient(
-      to left,
-      #d3eaff var(--pct),
-      transparent var(--pct)
-    )
-    right bottom / 100% 4px no-repeat;
-  color: #0b65b8;
-  padding: 4px 0;
-}
-#compare .annual td {
-  padding-block: 7px;
-}
-.sources {
-  border-top: 1px solid var(--line);
-  margin-top: 12px;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-.sources summary {
-  padding: 15px 0 3px;
-  font-size: 0.95rem;
-  color: var(--blue);
-  font-weight: 550;
-}
-.sources summary::before {
-  content: "+ ";
-  font-size: 1rem;
-}
-.sources[open] summary::before {
-  content: "− ";
-}
-#sourceLinks {
-  display: grid;
-  gap: 10px;
-  color: var(--blue);
-}
-.pair {
-  border-radius: 14px;
-  padding-block: 12px;
-}
-#past p {
-  margin-block: 7px 16px;
-}
-#graphMode button {
-  padding: 10px 6px;
+.panel .detail {
   font-size: 0.94rem;
 }
-.graph {
-  margin-top: 14px;
-}
-.graph .zero {
-  position: absolute;
-  height: 1px;
-  background: #778ca0;
-  width: 100%;
-}
-.graph button i {
-  min-height: 2px;
-  max-width: 28px;
-}
-.graph i.positive {
-  background: #ffbb83;
-}
-.graph i.negative {
-  background: #aea9ef;
-}
-.graph [aria-pressed="true"] i.positive,
-.graph button:hover i.positive {
-  background: #cb5504;
-}
-.graph [aria-pressed="true"] i.negative,
-.graph button:hover i.negative {
-  background: #4c46bd;
-}
-#plot .detail strong {
+.panel td,
+.panel th {
   font-size: 0.91rem;
+  height: 42px;
 }
-@media (max-width: 980px) and (min-width: 851px), (max-width: 480px) {
-  summary.row,
-  .forecast-head {
-    grid-template-columns:
-      minmax(62px, 1.3fr) 25px minmax(60px, 1.27fr) minmax(52px, 1fr)
-      minmax(68px, 1.4fr) 10px;
+@media (min-width: 851px) {
+  body:has(#monthly:not([hidden])),
+  body:has(#forecastPage:not([hidden])) {
+    max-width: 950px;
+  }
+  #views {
+    gap: clamp(8px, calc(10vw - 80px), 20px);
+  }
+  #views button {
+    font-size: clamp(14px, 0.91rem, 1.8vw);
+  }
+  #views svg {
+    width: 18px;
+  }
+  #compare .yearList {
+    margin-top: -54px;
+  }
+  #history:has(#snowIssue:not(:empty)) .yearList {
+    margin-top: 0;
+  }
+  .titleRow:has(#browse:not([hidden])) {
+    width: calc(50% - 13px);
+  }
+  .titleRow:has(#browse[hidden]) {
+    max-width: 690px;
+    margin-inline: auto;
+  }
+  .titleRow:has(#browse[hidden]):has(
+      + #history:not([hidden]) #monthly[hidden]
+    ) {
+    max-width: none;
+  }
+  .titleRow h1 {
+    font-size: 2.12rem;
+  }
+  .titleRow:has(#backToday:not([hidden])) h1 {
+    font-size: 1.76rem;
+  }
+  .leftPane {
+    max-height: calc(100dvh - 44px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .leftPane:has(details[open]) {
+    max-height: none;
+    position: static;
+  }
+}
+@media (max-width: 850px) {
+  body {
+    max-width: 700px;
+    padding: 0 16px calc(105px + env(safe-area-inset-bottom));
+  }
+  header {
+    height: 62px;
+    padding: 0 3px;
+  }
+  #views {
+    position: fixed;
+    inset: auto 0 0;
+    transform: none;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    z-index: 5;
+    gap: 0;
+    background: var(--glass);
+    backdrop-filter: blur(20px) saturate(170%);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    border-top: 1px solid var(--hair);
+  }
+  #views button {
+    flex-direction: column;
     gap: 3px;
+    flex: 1;
+    min-height: 49px;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+  #views svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.85;
+  }
+  .titleRow {
+    margin: 0 -9px 15px 2px;
+  }
+  #browse button {
+    min-width: 39px;
+  }
+  #browse svg {
+    width: 21px;
+  }
+  #chooseDate {
+    gap: 6px;
+    font-size: clamp(1.75rem, 8vw, 2.1rem);
+  }
+  #chooseDate svg {
+    width: 16px;
+  }
+  #backToday {
+    font-size: 0.93rem;
+    margin-right: 2px;
+  }
+  .titleRow:has(#backToday:not([hidden])) #chooseDate {
+    font-size: clamp(1.3rem, 5.6vw, 1.9rem);
+  }
+  .dailyLayout,
+  .recordLayout {
+    display: block;
+  }
+  .leftPane {
+    position: static;
+  }
+  #insight {
+    padding: 9px 18px 14px;
+  }
+  #factNumber {
+    font-size: 3.1rem;
+  }
+  #factNumber span {
+    font-size: 1.5rem;
+  }
+  #factText {
+    font-size: 1rem;
+    margin-top: 6px;
+    min-height: 2.76em;
+  }
+  .plotFrame {
+    height: 126px;
+  }
+  #annualChart {
+    padding-right: 34px;
+    padding-top: 23px;
+  }
+  #chartCaption {
+    margin-top: 7px;
+  }
+  .moreRecords {
+    margin-top: 10px;
+  }
+  .yearHeading {
+    margin: 15px 2px 6px;
+  }
+  .sheet {
+    padding: 0 14px 3px;
+  }
+  .recordLayout > div + div {
+    margin-top: 25px;
+  }
+  .yearList > .note {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 470px) {
+  .annual td,
+  .annual th {
+    font-size: 0.91rem;
+  }
+  .annual thead th,
+  #column {
+    font-size: 0.83rem;
+  }
+  .annual:not(.withSnow) :is(td, th) {
+    font-size: 0.84rem;
+  }
+  .annual:not(.withSnow) thead th {
+    font-size: 0.77rem;
+  }
+  #past,
+  #tenDays,
+  #hours,
+  .hero {
+    padding: 16px;
+  }
+  .row,
+  .forecast-head {
+    font-size: 0.91rem;
+    grid-template-columns: 1.27fr 25px 1.25fr 1fr 1.4fr 10px;
+    gap: 3px;
+  }
+  .forecast-head,
+  .row .ends {
+    font-size: 0.81rem;
   }
   .row .weather {
     width: 25px;
-    height: 26px;
   }
-  .ends,
-  .forecast-head {
+  .switch button {
+    padding-inline: 7px;
+  }
+  #graphMode button {
+    flex: auto;
+  }
+  #plot .detail {
+    flex-wrap: wrap;
+  }
+  #interval button {
+    min-width: 42px;
+  }
+}
+@media (max-width: 365px) {
+  body {
+    padding-inline: 11px;
+  }
+  .sheet {
+    padding-inline: 10px;
+  }
+  #insight,
+  #past,
+  .hero,
+  #hours,
+  #tenDays {
+    padding-inline: 12px;
+  }
+  .annual td,
+  .annual th,
+  .record,
+  .row {
     font-size: 0.82rem;
   }
-  .row .amount {
-    font-size: 0.88rem;
-  }
-  .row b {
-    font-size: 0.94rem;
-  }
-  #views button {
-    font-size: 0.89rem;
-  }
-  .annual td {
-    font-size: 0.875rem;
-  }
-  .annual .avg,
-  .annual .amount {
-    font-size: 0.94rem;
-  }
-  .record {
-    padding: 10px;
+  .annual:not(.withSnow) :is(td, th),
+  .annual:not(.withSnow) thead th,
+  .row .ends {
+    font-size: 0.76rem;
   }
   .record b {
     font-size: 1.08rem;
   }
-}
-@media (max-width: 370px) {
-  #views button {
-    font-size: 0.81rem;
-    padding: 6px 2px;
-  }
-  .record {
-    font-size: 0.87rem;
-  }
-  .record b {
-    font-size: 1rem;
-  }
-  .annual th,
-  .annual td {
-    font-size: 0.82rem;
-  }
-  .annual .avg,
-  .annual .amount {
-    font-size: 0.87rem;
-  }
-  .row span:first-child,
-  .forecast-head,
-  .row .amount,
-  .ends {
-    font-size: 0.79rem;
-  }
-  #dayTotals div small {
-    font-size: 0.88rem;
-  }
-}
-@media (max-width: 350px) {
-  summary.row,
-  .forecast-head {
-    grid-template-columns: 61px 22px 1.15fr 1fr 1.35fr 9px;
-    gap: 2px;
-  }
-  .row .weather {
-    width: 22px;
-  }
-  .row b {
-    font-size: 0.84rem;
-  }
-}
-#hours .hourAmount {
-  font-size: 0.88rem;
-}
-#hours .rangeNote {
-  margin: 2px 16px 8px;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.81rem;
-}
-#compare .moreRecords summary {
-  color: var(--blue);
-  font-size: 0.92rem;
-  font-weight: 550;
-  padding: 9px 0;
-}
-#compare .moreRecords {
-  margin-top: -17px;
-  margin-bottom: 12px;
-}
-#compare .moreRecords summary:before {
-  content: "+ ";
-}
-#compare .moreRecords[open] summary:before {
-  content: "− ";
-}
-/* The opening view keeps the history immediately below the weather summary. */
-body {
-  max-width: 820px;
-}
-header {
-  margin: 18px 0;
-}
-#refresh {
-  position: static;
-  background: #e5edf6;
-  color: #195caa;
-  width: 44px;
-  height: 44px;
-}
-#refresh:hover {
-  background: #dbe7f6;
-}
-#sky {
-  min-height: 188px;
-}
-.overlay {
-  padding: 18px 24px 38px;
-}
-.reading {
-  margin: 5px 0;
-  gap: 12px;
-}
-.reading strong {
-  font-size: 4.15rem;
-}
-.reading .weather {
-  height: 60px;
-  width: 65px;
-}
-#current b {
-  font-size: 1.13rem;
-}
-#dayTotals:not(:empty) {
-  background: white;
-  padding: 13px 0;
-  color: var(--muted);
-}
-#dayTotals strong {
-  font-size: 1.32rem;
-}
-#snowNow:not(:empty),
-.snowRecord {
-  border-top: 1px solid var(--line);
-  padding: 10px 0;
-}
-#snowNow:not(:empty) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 20px;
-  font-size: 0.95rem;
-  font-weight: 550;
-  gap: 8px;
-}
-#snowNow small {
-  display: block;
-  font-weight: 400;
-}
-#snowNow b {
-  font-size: 1.08rem;
-  white-space: nowrap;
-}
-#snowLinks {
-  padding-top: 14px;
-}
-#snowLinks a {
-  display: block;
-  margin: 10px 0;
-  color: var(--blue);
-}
-#snowLinks label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.forecastToggles {
-  display: flex;
-  border-top: 1px solid var(--line);
-}
-.forecastToggles button {
-  flex: 1;
-  min-height: 50px;
-  border-radius: 0;
-  color: #155ea9;
-  gap: 12px;
-}
-.forecastToggles button + button {
-  border-left: 1px solid var(--line);
-}
-.forecastToggles button[aria-expanded="true"],
-.forecastToggles button:hover {
-  background: #edf5ff;
-}
-.forecastToggles button[aria-expanded="true"] i {
-  transform: rotate(225deg);
-  margin: 4px 0 0;
-}
-.forecastToggles .chevron {
-  margin: 0 0 4px;
-  color: inherit;
-  border-color: currentColor;
-  width: 8px;
-  height: 8px;
-}
-#hours {
-  padding-top: 0;
-}
-#moreToday {
-  margin: 0 18px 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-}
-#moreToday .detail {
-  margin: 4px 0;
-}
-#history {
-  min-height: 360px;
-}
-#archiveInfo,
-#snowIssue,
-.stationNote {
-  font-size: 0.84rem;
-  margin: 4px 0 10px;
-}
-#snowIssue:empty {
-  display: none;
-}
-#compare {
-  padding: 0;
-}
-#compare h3 {
-  margin: 15px 0 9px;
-}
-.yearHeading {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  margin: 4px 0 10px;
-}
-#compare .yearHeading h3 {
-  font-size: 1.08rem;
-  margin: 0;
-}
-#sort {
-  font-size: 0.9rem;
-  max-width: 51%;
-  padding-left: 9px;
-}
-#compare .moreRecords {
-  margin: 0;
-  padding: 0;
-}
-#compare .moreRecords summary {
-  min-height: 42px;
-}
-#compare .moreRecords .recordList {
-  gap: 4px;
-  margin: 6px 0;
-}
-#compare .moreRecords .snowRecord + .snowRecord {
-  margin-top: 0;
-}
-#compare .snowRecord {
-  margin-top: 12px;
-}
-#compare .snowRecord .detail {
-  margin: 4px 0;
-}
-#compare .snowRecord .detail strong {
-  font-size: 1.25rem;
-}
-#compare .annual {
-  margin-top: 0;
-}
-.annual.withSnow th:nth-child(3) {
-  width: 25%;
-}
-#graphMode button {
-  flex: 1;
-  white-space: nowrap;
-  font-size: 0.91rem;
-  padding-inline: 4px;
-}
-#graphMode button:nth-child(2) {
-  flex: 1.6;
-}
-.graph .missing {
-  position: absolute;
-  bottom: 0;
-  color: #73859a;
-  font-size: 0.8rem;
-}
-@media (max-width: 680px) {
-  header {
-    margin: 12px 0;
-    gap: 9px;
-  }
-  header h1 {
-    height: 40px;
-  }
-  #refresh {
-    position: absolute;
-    top: -2px;
-    right: 0;
-    background: transparent;
-  }
-  #places button {
-    padding-block: 9px;
-  }
-  #sky {
-    min-height: 158px;
-  }
-  .overlay {
-    padding: 14px 16px 33px;
-  }
-  #stamp {
-    padding-right: 0;
-  }
-  .reading strong {
-    font-size: 3.26rem;
-  }
-  .reading .weather {
-    width: 53px;
-    height: 49px;
-  }
-  #current b {
-    font-size: 1.05rem;
-  }
-  #dayTotals div small,
-  #snowNow:not(:empty) {
-    font-size: 0.9rem;
-  }
-  #dayTotals strong {
-    font-size: 1.18rem;
-  }
-  #dayTotals:not(:empty) {
-    padding: 10px 0;
-  }
+  .switch button,
   .forecastToggles button {
-    font-size: 0.95rem;
-  }
-  #snowNow:not(:empty) {
-    margin-inline: 16px;
-  }
-  #snowNow small {
-    font-size: 0.81rem;
-  }
-  #history {
-    padding-top: 12px;
-  }
-  #views {
-    margin: 5px 0 12px;
-  }
-  #compare .yearHeading h3 {
-    font-size: 1rem;
-  }
-  .annual.withSnow thead th:last-child {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-@media (max-width: 370px) {
-  #sort,
-  #graphMode button {
+    padding-inline: 6px;
     font-size: 0.84rem;
   }
-  #compare .yearHeading h3 {
-    font-size: 0.93rem;
+  #browse button {
+    min-width: 35px;
   }
-  #snowNow:not(:empty) {
-    margin-inline: 10px;
-  }
-  .annual.withSnow th:nth-child(3) {
-    width: 23%;
-  }
-  .annual.withSnow th:last-child {
+  #backToday {
     font-size: 0.8rem;
   }
-}
-#column {
-  width: 100%;
-  min-height: 40px;
-  padding: 4px 17px 4px 2px;
-  background-position: right 1px center;
-  background-size: 16px;
-  border: 0;
-  border-bottom: 1px solid #b5cbe6;
-  border-radius: 0;
-  text-align-last: right;
-  color: #195ca3;
-  font-size: 0.885rem;
-}
-.annual.withSnow .snowCell {
-  font-size: 0.9rem;
-}
-#placeName {
-  color: var(--muted);
-  font-size: 0.95rem;
-}
-.historyHeading {
-  margin-top: 0;
-}
-#views {
-  margin: 12px 0;
-}
-#dayTotals div small {
-  font-size: 0.9rem;
-}
-.toTop {
-  display: block;
-  color: var(--blue);
-  margin-bottom: 20px;
-  font-size: 1rem;
-}
-@media (max-width: 370px) {
-  #dayTotals div small {
-    font-size: 0.84rem;
+  #chooseDate {
+    font-size: 1.53rem;
   }
-  #column,
-  .annual.withSnow .snowCell {
-    font-size: 0.79rem;
+  .factHead strong {
+    font-size: 0.93rem;
+  }
+  #factAction {
+    font-size: 0.85rem;
+  }
+  .titleRow:has(#backToday:not([hidden])) #chooseDate {
+    font-size: 1.22rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bars i {
+    transition: background 0.16s;
+  }
+  #refresh:disabled svg {
+    animation: rotate 1s linear infinite;
+  }
+  @keyframes rotate {
+    to {
+      transform: rotate(360deg);
+    }
   }
 }

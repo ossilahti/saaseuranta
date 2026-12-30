@@ -2,15 +2,17 @@
 
 [Avaa Sääseuranta](https://ossilahti.github.io/saaseuranta/)
 
-Puhelimelle suunniteltu sääsivu Karjanlahdelle (Kauhava) ja Lankamaalle (Laukaa). Sivulla voi vaihtaa paikkaa, selata seuraavaa vuorokautta yhden tai kolmen tunnin välein ja tutkia kymmenen päivän ennustetta sekä menneiden kuukausien säätä.
-
-Selain muistaa viimeksi valitun kylän. **Tuntiennuste** ja **10 päivää** avautuvat napauttamalla. Päiväriviä napauttamalla näet myös puuskat, päivän pituuden ja tarkemman ennusteen kolmen tunnin välein. Taulukon sade kertoo koko seuraavan kolmen tunnin kertymän. Tuuli ja lämpötila kuvaavat rivin kellonaikaa.
+Selaa Karjanlahden (Kauhava) ja Lankamaan (Laukaa) säähistoriaa puhelimella. Vaihda kylää vasemmasta yläkulmasta. Selain muistaa viimeksi valitun kylän.
 
 ## Säähistoria
 
-- **Tämä päivä** vertaa samaa kalenteripäivää vuodesta 1990 alkaen. Karkauspäivää verrataan vain karkauspäiviin. Ennuste pysyy omalla rivillään järjestyksestä riippumatta.
+- **Päivä** avaa tämän kalenteripäivän säähistorian vuodesta 1990. Napauta päivämäärää ja valitse toinen päivä tai selaa nuolilla. Karkauspäivää verrataan vain karkauspäiviin.
+- **Vaihda** näyttää seuraavan poiminnan lämpötilasta tai sateesta. Ensimmäinen poiminta kertoo, minkä vuoden keskilämpötila poikkesi eniten saman kalenteripäivän keskiarvosta. Mukana ovat vain saatavilla olevat menneet päivät.
+- Napauta kaavion pylvästä tai liu'uta sormea sen yli nähdäksesi vuoden tiedot. **Päivän ennätykset** näyttää myös tasatulokset. Vuosivertailun voi järjestää esimerkiksi sateisimmasta alkaen. Tämän päivän ennuste näkyy omalla rivillään.
 - **Kuukausi** näyttää sademäärän, päivien keskilämpötilojen keskiarvon ja yksittäiset päivät vuodesta 1940 alkaen.
 - **Ennätykset** näyttää suurimman vuorokausisateen, korkeimman ja matalimman vuorokauden keskilämpötilan sekä lämpötilan ääriarvot koko saatavilla olevalta jaksolta vuodesta 1990. Ajanjakso, kattavuus ja tasatulokset näkyvät sivulla.
+
+**Ennuste** avautuu myös oikean yläkulman lämpötilasta. **Tuntiennuste** näyttää seuraavan vuorokauden yhden tai kolmen tunnin välein. **10 päivää** avaa päiväennusteet. Napauta päiväriviä nähdäksesi myös puuskat, päivän pituuden ja tarkemman ennusteen kolmen tunnin välein. Sade kertoo seuraavan kolmen tunnin kertymän. Tuuli ja lämpötila kuvaavat rivin kellonaikaa.
 
 ### Lumensyvyys
 
@@ -24,7 +26,7 @@ Lokakuusta toukokuuhun sivu näyttää [Ilmatieteen laitoksen](https://www.ilmat
 
 Laukaan vanhan aseman viimeinen täysi kalenterivuosi on 2004. Vertailu siirtyy vuoden 2005 alusta Jyväskylän lentoasemalle. Ennätykset esitetään kummallekin asemalle omalta vertailujaksolta. Asemasarjojen välillä voi olla eroja myös mittauspaikan tai -menetelmän vuoksi.
 
-**Tämä päivä** näyttää lumihavainnon kyseiseltä päivältä aiempina vuosina. Viimeisen sarakkeen valikosta voi vaihtaa lumensyvyyden tilalle alimman ja ylimmän lämpötilan. Ennusterivillä ei näytetä lumihavaintoa. Yhteenvedossa näytetään tuorein enintään kolmen päivän ikäinen havainto päivämäärineen. **Kuukausi → Lumi** näyttää päivittäiset havainnot erillään sääarvioista, jotka valmistuvat eri tahdissa.
+**Päivä** näyttää lumihavainnon kyseiseltä päivältä aiempina vuosina. Viimeisen sarakkeen valikosta voi vaihtaa lumensyvyyden tilalle alimman ja ylimmän lämpötilan. Ennusterivillä ei näytetä lumihavaintoa. Yhteenvedossa näytetään tuorein enintään kolmen päivän ikäinen havainto päivämäärineen. **Kuukausi → Lumi** näyttää päivittäiset havainnot erillään sääarvioista, jotka valmistuvat eri tahdissa.
 
 Lähde on Ilmatieteen laitoksen avoin data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Vuorokausiarvo snow](https://opendata.fmi.fi/meta?observableProperty=observation&param=snow&language=eng) ilmoitetaan senttimetreinä. Lähteen −1 merkitään lumettomaksi, 0 näytetään arvona 0 cm ja puuttuva tieto viivana. Aikaleimoja käytetään päivien kohdistamiseen. Vuosiin ei lisätä arvioita havaintokatkojen kohdalle.
 
@@ -60,6 +62,7 @@ Nykytila ja ennuste perustuvat säämalleihin. Sateen ja lämpötilan historia p
 
 Vuosien 1990–2025 täydet päiväsarjat ovat `data`-kansiossa. Tiedostojen `source` sisältää alkuperäisen hakulinkin. Selain hakee jatkon 1.1.2026 alkaen samalla mallilla. Uusimmat tiedot tulevat usean päivän viiveellä. Tänään ja ennuste jäävät aina ennätysten ulkopuolelle. Päivä hyväksytään vain, jos kaikki neljä arvoa ovat saatavilla, sade on vähintään nolla ja keskilämpötila on ääriarvojen välissä. Puuttuvaa tietoa ei korvata nollalla.
 
+- `node scripts/verify_facts.cjs` tarkistaa molempien kylien kaikki 366 kalenteripäivää, poimintojen arvot ja korostetut vuodet tasatuloksineen vuosien 1990–2025 arkistoista.
 - `python3 -B scripts/verify.py` tarkistaa arkiston kattavuuden ja vertaa ennätyspäiviä ja otospäiviä erillisiin päiväkohtaisiin lähdehakuihin.
 - `python3 -B scripts/archive.py` hakee arkistot uudelleen. Lähde voi tarkentua jälkikäteen.
 
