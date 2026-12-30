@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css" />
     <script defer src="landscape.js"></script>
     <script defer src="history.js"></script>
+    <script defer src="snow.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -29,11 +30,11 @@
         </button>
       </div>
 
-      <a class="skip" href="#history"
-        ><svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3 2" /></svg
-        >Historia</a
-      >
+      <button id="refresh" aria-label="Päivitä sää" title="Päivitä sää">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 5v6h-6M20 10a8 8 0 1 0-1.6 7" />
+        </svg>
+      </button>
     </header>
     <main>
       <section class="hero">
@@ -43,17 +44,22 @@
             <div id="stamp"></div>
             <div id="current" aria-live="polite">Haetaan säätä…</div>
           </div>
-          <button id="refresh" aria-label="Päivitä sää" title="Päivitä sää">
-            <svg viewBox="0 0 24 24">
-              <path d="M20 5v6h-6M20 10a8 8 0 1 0-1.6 7" />
-            </svg>
-          </button>
         </div>
         <div id="dayTotals"></div>
-        <div id="metrics"></div>
+        <div id="snowNow"></div>
+        <div class="forecastToggles">
+          <button type="button" aria-expanded="false" aria-controls="hours">
+            Tuntiennuste<i class="chevron"></i>
+          </button>
+          <button type="button" aria-expanded="false" aria-controls="tenDays">
+            10 päivää<i class="chevron"></i>
+          </button>
+        </div>
       </section>
       <div id="error" role="status"></div>
-      <section id="hours">
+      <section id="hours" hidden>
+        <div id="metrics"></div>
+        <div id="moreToday"></div>
         <div class="heading">
           <h2>Tuntiennuste</h2>
           <div class="switch" id="interval" role="group" aria-label="Aikaväli">
@@ -65,72 +71,87 @@
         <div id="strip" tabindex="0" aria-label="Tulevat tunnit"></div>
         <p class="rangeNote" id="rangeNote"></p>
       </section>
-      <div class="lower">
-        <section>
-          <h2>10 päivän ennuste</h2>
-          <div class="forecast-head">
-            <span>Päivä</span><span>Sade</span><span>Keski-<br />lämpö</span
-            ><span>Alin / ylin</span>
+      <section id="tenDays" hidden>
+        <h2>10 päivän ennuste</h2>
+        <div class="forecast-head">
+          <span>Päivä</span><span>Sade</span><span>Keski-<br />lämpö</span
+          ><span>Alin / ylin</span>
+        </div>
+        <div id="days"></div>
+      </section>
+      <section id="history">
+        <div class="historyHeading">
+          <h2>Säähistoria</h2>
+          <span id="placeName"></span>
+        </div>
+        <div class="switch" id="views" role="group" aria-label="Historiatiedot">
+          <button aria-pressed="true">Tämä päivä</button>
+          <button aria-pressed="false">Kuukausi</button>
+          <button aria-pressed="false">Ennätykset</button>
+        </div>
+
+        <p id="snowIssue" class="note" role="status"></p>
+        <div id="compare" aria-live="polite"></div>
+        <div id="monthly" hidden>
+          <div class="filters">
+            <select id="month" aria-label="Kuukausi"></select
+            ><select id="year" aria-label="Vuosi"></select>
           </div>
-          <div id="days"></div>
-        </section>
-        <section id="history">
-          <div class="historyHeading">
-            <h2>Säähistoria</h2>
-            <a href="#top">Takaisin ylös</a>
-          </div>
-          <div
-            class="switch"
-            id="views"
-            role="group"
-            aria-label="Historiatiedot"
-          >
-            <button aria-pressed="true">Tämä päivä</button>
-            <button aria-pressed="false">Kuukausi</button>
-            <button aria-pressed="false">Ennätykset</button>
-          </div>
+          <div id="past" aria-live="polite"></div>
+        </div>
+        <details class="sources">
+          <summary>Lähteet ja tietojen tarkistus</summary>
           <p id="archiveInfo" class="note"></p>
-          <div id="compare" aria-live="polite"></div>
-          <div id="monthly" hidden>
-            <div class="filters">
-              <select id="month" aria-label="Kuukausi"></select
-              ><select id="year" aria-label="Vuosi"></select>
-            </div>
-            <div id="past" aria-live="polite"></div>
-          </div>
-          <details class="sources">
-            <summary>Lähde ja tietojen tarkistus</summary>
-            <p>
-              Historia perustuu
-              <a href="https://open-meteo.com/en/docs/historical-weather-api"
-                >Open-Meteon</a
-              >
-              välittämään ECMWF:n ERA5-aineistoon. Luvut ovat alueellisia
-              arvioita. Yksittäisellä sääasemalla tai mökkirannassa sää voi
-              poiketa niistä.
-            </p>
-            <p>
-              Vuodesta 1950 käytetään ERA5-Seamless-aineistoa. Lämpötila tulee
-              ERA5-Landista (noin 11 km) ja sade ERA5:stä (noin 25 km). Vuosina
-              1940–1949 molemmat tulevat ERA5:stä.
-            </p>
-            <p>
-              Vuorokauden keskilämpötila, alin ja ylin lämpötila perustuvat
-              tuntitietoihin. Sademäärä sisältää myös lumen vesiarvon. Uusimmat
-              päivät täydentyvät yleensä noin viiden päivän viiveellä.
-            </p>
-            <p>
-              Ennätykset lasketaan vain saatavilla olevista kokonaisista
-              vuorokausista. Ennusteet eivät vaikuta niihin. Tasatulokset
-              näytetään aineiston tarkkuudella.
-            </p>
-            <div id="sourceLinks"></div>
-          </details>
-        </section>
-      </div>
+          <p>
+            Lämpötilat ja sademäärät perustuvat
+            <a href="https://open-meteo.com/en/docs/historical-weather-api"
+              >Open-Meteon</a
+            >
+            välittämään ECMWF:n ERA5-aineistoon. Luvut ovat alueellisia
+            arvioita. Yksittäisellä sääasemalla tai mökkirannassa sää voi
+            poiketa niistä.
+          </p>
+          <p>
+            Vuodesta 1950 käytetään ERA5-Seamless-aineistoa. Lämpötila tulee
+            ERA5-Landista (noin 11 km) ja sade ERA5:stä (noin 25 km). Vuosina
+            1940–1949 molemmat tulevat ERA5:stä.
+          </p>
+          <p>
+            Vuorokauden keskilämpötila, alin ja ylin lämpötila perustuvat
+            tuntitietoihin. Sademäärä sisältää myös lumen vesiarvon. Uusimmat
+            päivät täydentyvät yleensä noin viiden päivän viiveellä.
+          </p>
+          <p>
+            Ennätykset lasketaan vain saatavilla olevista kokonaisista
+            vuorokausista. Ennusteet eivät vaikuta niihin. Tasatulokset
+            näytetään aineiston tarkkuudella.
+          </p>
+          <div id="sourceLinks"></div>
+          <p>
+            <a href="https://www.ilmatieteenlaitos.fi/lumensyvyyden-mittaus"
+              >Lumensyvyys</a
+            >
+            on Ilmatieteen laitoksen aseman aamuhavainto senttimetreinä. Se
+            kuvaa lumen paksuutta maassa mittauspisteellä. Kylässä lunta voi
+            olla eri määrä.
+          </p>
+          <p id="stationInfo"></p>
+          <p>
+            Havaintopäivä näkyy lumitiedon vieressä. Lumeton maa merkitään
+            lähteessä koodilla −1. Nolla on aseman ilmoittama 0 cm. Viiva
+            tarkoittaa puuttuvaa tietoa. Lumitiedot näytetään lokakuusta
+            toukokuuhun vuodesta 1990 alkaen.
+          </p>
+          <div id="snowLinks"></div>
+        </details>
+      </section>
     </main>
     <footer>
-      Säätiedot <a href="https://open-meteo.com/">Open-Meteo</a> ·
+      <a class="toTop" href="#top">Takaisin ylös</a>
+      <a href="https://www.ilmatieteenlaitos.fi/avoin-data"
+        >Ilmatieteen laitos</a
+      >
+      · <a href="https://open-meteo.com/">Open-Meteo</a> ·
       <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
     </footer>
   </body>

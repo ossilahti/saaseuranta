@@ -8,7 +8,8 @@ const fields = [
 ];
 const snapshots = new Map(),
   recent = new Map();
-let historyView = 0,
+let showExtremes = false,
+  historyView = 0,
   sortBy = "year",
   graphField = "rain";
 const mm = (n) => (Number.isFinite(n) ? num(n, 2) + " mm" : "–");
@@ -163,7 +164,8 @@ function recordList(rows, annual, limits = false) {
     "</div>"
   );
 }
-function thisDayView(rows, now) {
+function thisDayView(rows, now, snow) {
+  const winter = snowSeason(+now.slice(5, 7));
   const past = rows.filter((r) => r.day.slice(4) === now.slice(4)).reverse();
   const dates = [];
   for (let y = +now.slice(0, 4) - 1; y >= 1990; y--) {
@@ -174,18 +176,25 @@ function thisDayView(rows, now) {
     forecast?.daily.time[0] === now ? parseDaily(forecast.daily, 0) : null;
   const byDay = new Map(past.map((r) => [r.day, r]));
   const maxRain = Math.max(0, ...past.map((r) => r.rain));
-  const row = (t, r, isToday = false) =>
-    `<tr class="${isToday ? "predicted" : ""}"><th scope="row">${t.slice(0, 4)}${isToday ? "<small>Ennuste</small>" : ""}</th>${r ? `<td class="amount"><span style="--pct:${maxRain ? Math.min(100, (r.rain / maxRain) * 100) : 0}%">${num(r.rain, 2)}</span></td><td class="avg">${temp(r.mean, 1)}</td><td>${temp(r.low, 1)}</td><td>${temp(r.high, 1)}</td>` : '<td colspan="4">Tieto puuttuu</td>'}</tr>`;
+  const row = (t, r, isToday = false) => {
+    const depth = isToday ? null : rawDepth(snow, t);
+    const last = winter
+      ? `<td class="snowCell">${showExtremes ? (r ? temp(r.low, 1) + " / " + temp(r.high, 1) : "–") : depthLabel(depth)}</td>`
+      : `<td>${r ? temp(r.low, 1) : "–"}</td><td>${r ? temp(r.high, 1) : "–"}</td>`;
+    return `<tr class="${isToday ? "predicted" : ""}"><th scope="row">${t.slice(0, 4)}${isToday ? "<small>Ennuste</small>" : ""}</th><td class="amount"><span style="--pct:${maxRain && r ? Math.min(100, (r.rain / maxRain) * 100) : 0}%">${r ? num(r.rain, 2) : "–"}</span></td><td class="avg">${r ? temp(r.mean, 1) : "–"}</td>${last}</tr>`;
+  };
+  if (!winter && sortBy === "snow") sortBy = "year";
   const tableRows = () => {
     if (sortBy !== "year")
       dates.sort((a, b) => {
-        const x = byDay.get(a),
-          y = byDay.get(b);
-        if (!x || !y) return Number(!!y) - Number(!!x);
         const key = sortBy === "cold" ? "mean" : sortBy;
-        return (
-          (sortBy === "cold" ? -1 : 1) * (y[key] - x[key]) || b.localeCompare(a)
-        );
+        const val = (t) =>
+          key === "snow" ? rawDepth(snow, t) : byDay.get(t)?.[key];
+        const x = val(a),
+          y = val(b);
+        if (x == null || y == null)
+          return Number(y != null) - Number(x != null);
+        return (sortBy === "cold" ? -1 : 1) * (y - x) || b.localeCompare(a);
       });
     else dates.sort().reverse();
     return (
@@ -193,41 +202,68 @@ function thisDayView(rows, now) {
       dates.map((t) => row(t, byDay.get(t))).join("")
     );
   };
-  $("compare").innerHTML = `<h3>${dayLabel(now)} eri vuosina</h3>
-    <p class="note">${past.length} / ${dates.length} aiempaa vuotta${todayRow ? " · Ennuste erikseen" : ""}</p>
-    ${past.length ? recordList(past, true) + '<details class="moreRecords"><summary>Ylin ja alin lämpötila</summary>' + recordList(past, true, true) + "</details>" : ""}
-    <label class="sorting">Järjestä<select id="sort"><option value="year">Uusin ensin</option><option value="rain">Sateisin ensin</option><option value="mean">Lämpimin ensin</option><option value="cold">Kylmin ensin</option></select></label>
-    <table class="annual"><thead><tr><th>Vuosi</th><th>Sade<br>mm</th><th>Keski-<br>lämpö</th><th>Alin</th><th>Ylin</th></tr></thead>
-    <tbody>${tableRows()}</tbody></table>`;
+  const stationNote = place
+    ? "Lumi 1990–2004 Laukaan Äijälästä, vuodesta 2005 Jyväskylän lentoasemalta."
+    : "Lumi Kauhavan lentokentältä.";
+  const open = $("compare").querySelector(".moreRecords")?.open;
+  $("compare").innerHTML =
+    `<div class="yearHeading"><h3>${dayLabel(now)} eri vuosina</h3><select id="sort" aria-label="Vuosien järjestys"><option value="year">Uusin ensin</option><option value="rain">Sateisin ensin</option><option value="mean">Lämpimin ensin</option><option value="cold">Kylmin ensin</option>${winter ? '<option value="snow">Eniten lunta</option>' : ""}</select></div>
+  ${winter ? `<p class="note stationNote">${stationNote} Viiva tarkoittaa puuttuvaa tietoa.</p>` : ""}
+  <details class="moreRecords" ${open ? "open" : ""}><summary>Päivän ennätykset vuodesta 1990</summary>
+  <p class="note">Sade ja lämpötila · ${past.length} / ${dates.length} aiempaa vuotta</p>
+  ${past.length ? recordList(past, true) + recordList(past, true, true) : ""}
+  ${winter ? snowRecords(snow, place, now, now.slice(4)) : ""}</details>
+  <table class="annual ${winter ? "withSnow" : ""}"><thead><tr><th>Vuosi</th><th>Sade<br>mm</th><th>Keski-<br>lämpö</th>${winter ? '<th><select aria-label="Viimeinen sarake" id="column"><option value="depth">Lumi</option><option value="limits">Alin / ylin</option></select></th>' : "<th>Alin</th><th>Ylin</th>"}</tr></thead><tbody>${tableRows()}</tbody></table>`;
+  if (winter) {
+    $("column").value = showExtremes ? "limits" : "depth";
+    $("column").onchange = () => {
+      showExtremes = $("column").value === "limits";
+      $("compare").querySelector("tbody").innerHTML = tableRows();
+    };
+  }
   $("sort").value = sortBy;
   $("sort").onchange = () => {
     sortBy = $("sort").value;
     $("compare").querySelector("tbody").innerHTML = tableRows();
   };
 }
-function allRecords(rows) {
+function allRecords(rows, snow, now) {
   const start = rows[0].day,
     end = rows.at(-1).day;
   $("compare").innerHTML = `<h3>Ennätykset vuodesta 1990</h3>
     <p class="note">${fullDate(start)} – ${fullDate(end)}<br>${num(rows.length)} / ${num(dayCount(start, end))} vuorokautta</p>
     ${recordList(rows, false)}
-    <p class="note">Alueellisen aineiston ääriarvot. Nämä eivät ole virallisia sääasemaennätyksiä.</p>`;
+    <p class="note">Alueellisen aineiston ääriarvot. Nämä eivät ole virallisia sääasemaennätyksiä.</p>${snowRecords(snow, place, now)}`;
 }
-function monthly(rows, monthLength) {
-  if (!rows.length) {
+function monthly(rows, monthLength, snow, start, now) {
+  const winter = +start.slice(0, 4) >= 1990 && snowSeason(+start.slice(5, 7));
+  const daily = new Map(rows.map((r) => [r.day, r]));
+  const days = Array.from({ length: monthLength }, (_, i) =>
+    offsetDay(start, i),
+  ).filter((t) => t <= now);
+  const union = days.map((day) => ({
+    day,
+    ...daily.get(day),
+    snow: winter ? rawDepth(snow, day) : null,
+  }));
+  while (union.length && union.at(-1).rain == null && union.at(-1).snow == null)
+    union.pop();
+  if (!winter && graphField === "snow") graphField = "rain";
+  if (!union.length) {
     $("past").textContent =
       "Kuukaudelta ei ole vielä tietoja. Valitse aiempi kuukausi.";
     return;
   }
   const sum = rows.reduce((n, r) => n + r.rain, 0);
   $("past").innerHTML =
-    `<div class="pair"><div>Sademäärä<b>${mm(sum)}</b></div><div>Keskilämpötila<b>${celsius(meanValue(rows, "mean"))}</b></div></div>
-    <p class="note">${rows.length === monthLength ? "Koko kuukausi" : "Osakuukausi"} · ${rows.length} / ${monthLength} päivää</p>
-    <div class="switch" id="graphMode" role="group" aria-label="Kuvaajan tiedot"><button aria-pressed="${graphField === "rain"}">Sade</button><button aria-pressed="${graphField === "mean"}">Keskilämpötila</button></div>
+    `<div class="pair"><div>Sademäärä<b>${rows.length ? mm(sum) : "–"}</b></div><div>Keskilämpötila<b>${celsius(meanValue(rows, "mean"))}</b></div></div>
+    <p class="note">Sade ja lämpötila · ${rows.length} / ${monthLength} päivää</p>
+    ${winter ? `<p class="note">Lumi · ${snowStations[snowId(place, +start.slice(0, 4))].name} · ${union.filter((r) => r.snow !== null).length} / ${monthLength} päivää</p>` : ""}
+    <div class="switch" id="graphMode" role="group" aria-label="Kuvaajan tiedot"><button aria-pressed="${graphField === "rain"}">Sade</button><button aria-pressed="${graphField === "mean"}">Keskilämpö</button>${winter ? `<button aria-pressed="${graphField === "snow"}">Lumi</button>` : ""}</div>
     <div id="plot"></div>
-    <select id="day" aria-label="Päivä">${rows.map((r, i) => `<option value="${i}">${cap(fmt(r.day, { weekday: "long", day: "numeric", month: "numeric", year: "numeric" }))}</option>`).join("")}</select><div id="picked"></div>`;
+    <select id="day" aria-label="Päivä">${union.map((r, i) => `<option value="${i}">${cap(fmt(r.day, { weekday: "long", day: "numeric", month: "numeric", year: "numeric" }))}</option>`).join("")}</select><div id="picked"></div>`;
   function pick(i) {
-    const r = rows[i];
+    const r = union[i];
     $("day").value = i;
     $("plot")
       .querySelectorAll("button")
@@ -235,19 +271,27 @@ function monthly(rows, monthLength) {
     $("picked").innerHTML =
       detail("Sademäärä", mm(r.rain)) +
       detail("Keskilämpötila", celsius(r.mean)) +
+      (winter ? detail("Lumensyvyys", depthLabel(r.snow)) : "") +
       detail("Alin / ylin", temp(r.low, 1) + " / " + temp(r.high, 1));
   }
   function plot() {
     const wet = graphField === "rain";
-    const values = rows.map((r) => r[graphField]);
-    const min = Math.min(0, ...values),
-      max = Math.max(0, ...values);
+    const snowGraph = graphField === "snow";
+    const values = union.map((r) => r[graphField]);
+    const valid = values.filter(Number.isFinite);
+    const min = snowGraph ? 0 : Math.min(0, ...valid),
+      max = Math.max(0, ...valid);
     const pct = (v) => (100 * v) / (max - min || 1);
-    const format = wet ? mm : celsius;
+    const format = snowGraph ? depthLabel : wet ? mm : celsius;
     $("plot").innerHTML =
-      `<div class="detail">Päivien vaihteluväli <strong>${format(Math.min(...values))} – ${format(Math.max(...values))}</strong></div>
-      <div class="graph" role="group" aria-label="${wet ? "Sademäärä" : "Keskilämpötila"}"><div class="zero" style="bottom:${pct(-min)}%"></div>${values.map((v, i) => `<button aria-label="${dayLabel(rows[i].day)} ${format(v)}"><i class="${wet ? "" : v > 0 ? "positive" : "negative"}" style="bottom:${pct(Math.min(0, v) - min)}%;height:${pct(Math.abs(v))}%"></i></button>`).join("")}</div>
-      <div class="dates" aria-hidden="true">${rows.map((r, i) => `<span>${!i || i === rows.length - 1 || (i % 5 === 0 && rows.length - i > 3) ? +r.day.slice(-2) : ""}</span>`).join("")}</div>`;
+      `<div class="detail">Päivien vaihteluväli <strong>${valid.length ? format(Math.min(...valid)) + " – " + format(Math.max(...valid)) : "Ei tietoja"}</strong></div>
+      <div class="graph" role="group" aria-label="${snowGraph ? "Lumensyvyys" : wet ? "Sademäärä" : "Keskilämpötila"}"><div class="zero" style="bottom:${pct(-min)}%"></div>${values
+        .map((v, i) => {
+          const h = snowGraph ? Math.max(0, v) : v;
+          return `<button aria-label="${dayLabel(union[i].day)} ${format(v)}">${Number.isFinite(v) ? `<i class="${wet || snowGraph ? "" : v > 0 ? "positive" : "negative"}" style="bottom:${pct(Math.min(0, h) - min)}%;height:${pct(Math.abs(h))}%"></i>` : '<span class="missing">–</span>'}</button>`;
+        })
+        .join("")}</div>
+      <div class="dates" aria-hidden="true">${union.map((r, i) => `<span>${!i || i === union.length - 1 || (i % 5 === 0 && union.length - i > 3) ? +r.day.slice(-2) : ""}</span>`).join("")}</div>`;
     const chart = $("plot").querySelector(".graph");
     chart
       .querySelectorAll("button")
@@ -255,15 +299,18 @@ function monthly(rows, monthLength) {
     chart.onpointermove = (e) => {
       if (e.buttons !== 1) return;
       const box = chart.getBoundingClientRect();
-      const i = Math.floor(((e.clientX - box.left) * rows.length) / box.width);
-      if (rows[i] && i !== +$("day").value) pick(i);
+      const i = Math.floor(((e.clientX - box.left) * union.length) / box.width);
+      if (union[i] && i !== +$("day").value) pick(i);
     };
     pick(+$("day").value);
   }
-  $("day").value = rows.length - 1;
+  const available = union
+    .map((r) => Number.isFinite(r[graphField]))
+    .lastIndexOf(true);
+  $("day").value = available === -1 ? union.length - 1 : available;
   $("day").onchange = () => pick(+$("day").value);
   buttons("graphMode", (i) => {
-    graphField = i ? "mean" : "rain";
+    graphField = ["rain", "mean", "snow"][i];
     plot();
   });
   plot();
@@ -288,15 +335,30 @@ async function historyLoad() {
   const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
   const old = monthView && year < 1990;
   try {
-    const data = old
-      ? await fetchPeriod(area, start, end)
-      : await series(area, now);
+    const snowTask = snowSeries(area, now).then((data) => {
+      if (req === archiveRequest) {
+        snowBanner(data, area, now);
+        snowSource(area, now);
+      }
+      return data;
+    });
+    const [data, snow] = await Promise.all([
+      old ? fetchPeriod(area, start, end) : series(area, now),
+      snowTask,
+    ]);
     if (req !== archiveRequest) return;
+    $("stationInfo").textContent = area
+      ? "Lankamaan vertailuasema on vuosina 1990–2004 Laukaa Äijälä Hyyppäänmäki (noin 15 km) ja vuodesta 2005 Jyväskylä lentoasema (noin 26 km). Asemien talviolosuhteet voivat poiketa toisistaan."
+      : "Karjanlahden vertailuasema on Kauhava lentokenttä (noin 6 km).";
+    $("snowIssue").textContent =
+      snow.failed &&
+      !old &&
+      (!monthView || (snowSeason(month) && !snow.years[year]))
+        ? "Kaikkia lumitietoja ei saatu. Voit yrittää uudelleen sivun päivityspainikkeella."
+        : "";
     const { rows } = data;
     $("archiveInfo").textContent =
-      places[area].name +
-      " · Alueellinen sääarvio · " +
-      (old && year < 1950 ? "ERA5" : "ERA5-Seamless");
+      places[area].name + " · Sade ja lämpötila ovat alueellisia arvioita.";
     const link = (url, label) =>
       `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
     $("sourceLinks").innerHTML = old
@@ -307,9 +369,12 @@ async function historyLoad() {
       monthly(
         rows.filter((r) => r.day >= start && r.day <= end),
         dayCount(start, end),
+        snow,
+        start,
+        now,
       );
-    else if (historyView === 0) thisDayView(rows, now);
-    else allRecords(rows);
+    else if (historyView === 0) thisDayView(rows, now, snow);
+    else allRecords(rows, snow, now);
     if (data.failed && (!monthView || year >= 2026)) {
       const message = document.createElement("p");
       message.className = "note";
@@ -319,8 +384,7 @@ async function historyLoad() {
       retry.textContent = "Yritä uudelleen";
       retry.onclick = historyLoad;
       message.append(retry);
-      if (monthView) target.replaceChildren(message);
-      else target.prepend(message);
+      target.prepend(message);
     }
   } catch (e) {
     if (req !== archiveRequest) return;

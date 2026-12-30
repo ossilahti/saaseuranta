@@ -124,9 +124,17 @@ function render() {
     clock(c.time) +
     "</span>";
   $("current").innerHTML =
-    `<div class="reading"><strong>${temp(c.temperature_2m, 1)}</strong>${icon(c.weather_code, c.is_day)}</div><b>${labels[c.weather_code] || ""}</b><div class="feels">Tuntuu kuin ${temp(c.apparent_temperature, 1)}</div><div class="limits"><span>Ylin <strong>${temp(d.temperature_2m_max[0])}</strong></span><span>Alin <strong>${temp(d.temperature_2m_min[0])}</strong></span></div>`;
+    `<div class="reading"><strong>${temp(c.temperature_2m, 1)}</strong>${icon(c.weather_code, c.is_day)}</div><b>${labels[c.weather_code] || ""}</b>`;
   $("dayTotals").innerHTML =
-    `<div><small>Sade tänään</small><strong>${mm(d.precipitation_sum[0])}</strong></div><div><small>Päivän keskilämpö</small><strong>${celsius(d.temperature_2m_mean[0])}</strong></div><small>Ennuste koko vuorokaudelle</small>`;
+    `<div><small>Sade-ennuste</small><strong>${mm(d.precipitation_sum[0])}</strong></div><div><small>Keskilämpö tänään</small><strong>${celsius(d.temperature_2m_mean[0])}</strong></div>`;
+  $("moreToday").innerHTML =
+    detail("Tuntuu kuin", celsius(c.apparent_temperature)) +
+    detail(
+      "Alin / ylin",
+      temp(d.temperature_2m_min[0], 1) +
+        " / " +
+        temp(d.temperature_2m_max[0], 1),
+    );
   $("metrics").innerHTML = [
     ["Tuuli", num(c.wind_speed_10m) + " m/s"],
     ["Kosteus", num(c.relative_humidity_2m) + " %"],
@@ -235,8 +243,18 @@ async function load(reset = false) {
     $("sourceLinks").replaceChildren();
     $("past").replaceChildren();
     $("stamp").textContent = places[place].city;
+    $("placeName").textContent = places[place].name;
     $("current").textContent = "Haetaan säätä…";
-    for (const k of ["days", "metrics", "strip", "dayTotals"])
+    for (const k of [
+      "days",
+      "metrics",
+      "strip",
+      "dayTotals",
+      "snowNow",
+      "moreToday",
+      "snowIssue",
+      "snowLinks",
+    ])
       $(k).replaceChildren();
     draw();
     historyLoad();
@@ -311,12 +329,23 @@ buttons("places", (i) => {
   } catch {}
   load(true);
 });
+for (const b of document.querySelectorAll(".forecastToggles button")) {
+  b.onclick = () => {
+    const expand = b.getAttribute("aria-expanded") === "false";
+    for (const t of document.querySelectorAll(".forecastToggles button")) {
+      const show = t === b && expand;
+      t.setAttribute("aria-expanded", show);
+      $(t.getAttribute("aria-controls")).hidden = !show;
+    }
+  };
+}
 buttons("interval", (i) => {
   step = i ? 3 : 1;
   hours();
 });
 $("refresh").onclick = () => {
   invalidateRecent(place);
+  snowYears.clear();
   load();
   historyLoad();
 };

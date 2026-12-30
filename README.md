@@ -4,13 +4,32 @@
 
 Puhelimelle suunniteltu sääsivu Karjanlahdelle (Kauhava) ja Lankamaalle (Laukaa). Sivulla voi vaihtaa paikkaa, selata seuraavaa vuorokautta yhden tai kolmen tunnin välein ja tutkia kymmenen päivän ennustetta sekä menneiden kuukausien säätä.
 
-Selain muistaa viimeksi valitun kylän. Päiväriviä napauttamalla näet myös puuskat, päivän pituuden ja tarkemman ennusteen kolmen tunnin välein. Taulukon sade kertoo koko seuraavan kolmen tunnin kertymän. Tuuli ja lämpötila kuvaavat rivin kellonaikaa.
+Selain muistaa viimeksi valitun kylän. **Tuntiennuste** ja **10 päivää** avautuvat napauttamalla. Päiväriviä napauttamalla näet myös puuskat, päivän pituuden ja tarkemman ennusteen kolmen tunnin välein. Taulukon sade kertoo koko seuraavan kolmen tunnin kertymän. Tuuli ja lämpötila kuvaavat rivin kellonaikaa.
 
 ## Säähistoria
 
 - **Tämä päivä** vertaa samaa kalenteripäivää vuodesta 1990 alkaen. Karkauspäivää verrataan vain karkauspäiviin. Ennuste pysyy omalla rivillään järjestyksestä riippumatta.
 - **Kuukausi** näyttää sademäärän, päivien keskilämpötilojen keskiarvon ja yksittäiset päivät vuodesta 1940 alkaen.
 - **Ennätykset** näyttää suurimman vuorokausisateen, korkeimman ja matalimman vuorokauden keskilämpötilan sekä lämpötilan ääriarvot koko saatavilla olevalta jaksolta vuodesta 1990. Ajanjakso, kattavuus ja tasatulokset näkyvät sivulla.
+
+### Lumensyvyys
+
+Lokakuusta toukokuuhun sivu näyttää [Ilmatieteen laitoksen](https://www.ilmatieteenlaitos.fi/lumensyvyyden-mittaus) lumensyvyyshavaintoja vuodesta 1990. Kyse on maassa olevan lumen paksuudesta havaintoaseman kohdalla. Etäisyydet on pyöristetty kylien koordinaateista. Aseman ja kylän lumitilanteet voivat erota toisistaan.
+
+| Kylä        | Havaintoasema ja FMISID           | Etäisyys | Vertailujakso |
+| ----------- | --------------------------------- | -------: | ------------- |
+| Karjanlahti | Kauhava lentokenttä 101503        |     6 km | 1990 alkaen   |
+| Lankamaa    | Laukaa Äijälä Hyyppäänmäki 101558 |    15 km | 1990–2004     |
+| Lankamaa    | Jyväskylä lentoasema 137208       |    26 km | 2005 alkaen   |
+
+Laukaan vanhan aseman viimeinen täysi kalenterivuosi on 2004. Vertailu siirtyy vuoden 2005 alusta Jyväskylän lentoasemalle. Ennätykset esitetään kummallekin asemalle omalta vertailujaksolta. Asemasarjojen välillä voi olla eroja myös mittauspaikan tai -menetelmän vuoksi.
+
+**Tämä päivä** näyttää lumihavainnon kyseiseltä päivältä aiempina vuosina. Viimeisen sarakkeen valikosta voi vaihtaa lumensyvyyden tilalle alimman ja ylimmän lämpötilan. Ennusterivillä ei näytetä lumihavaintoa. Yhteenvedossa näytetään tuorein enintään kolmen päivän ikäinen havainto päivämäärineen. **Kuukausi → Lumi** näyttää päivittäiset havainnot erillään sääarvioista, jotka valmistuvat eri tahdissa.
+
+Lähde on Ilmatieteen laitoksen avoin data, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Vuorokausiarvo snow](https://opendata.fmi.fi/meta?observableProperty=observation&param=snow&language=eng) ilmoitetaan senttimetreinä. Lähteen −1 merkitään lumettomaksi, 0 näytetään arvona 0 cm ja puuttuva tieto viivana. Aikaleimoja käytetään päivien kohdistamiseen. Vuosiin ei lisätä arvioita havaintokatkojen kohdalle.
+
+- `python3 -B scripts/snow.py` hakee vuosien 1990–2025 arkistotiedostot FMI:n WFS-palvelusta. Selain hakee myöhemmät vuodet samasta lähteestä.
+- `python3 -B scripts/verify_snow.py` vertaa huippupäiviä, karkauspäiviä ja muita otospäiviä erillisiin päiväkohtaisiin FMI-hakuihin.
 
 ## Julkaisu GitHub Pagesissa
 
@@ -28,7 +47,7 @@ Käynnistä repon juuresta `python3 -m http.server 3031` ja avaa http://localhos
 
 Sivu hakee kylien yleisten koordinaattien perusteella tiedot suoraan [Open-Meteosta](https://open-meteo.com/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Käyttö on tarkoitettu ei-kaupalliseen käyttöön [maksuttoman rajapinnan rajoissa](https://open-meteo.com/en/pricing). Aika näytetään Suomen ajassa.
 
-Nykytila ja ennuste perustuvat säämalleihin. Historia perustuu alueelliseen uusanalyysiin ja voi poiketa yksittäisen havaintoaseman mittauksista. Kuukauden yhteenvedossa ovat vain saatavilla olevat kokonaiset päivät. Tuntiennusteen sadeprosentti kertoo sateen todennäköisyyden, päiväennusteen millimetrit vuorokauden sademäärän.
+Nykytila ja ennuste perustuvat säämalleihin. Sateen ja lämpötilan historia perustuu alueelliseen uusanalyysiin ja voi poiketa yksittäisen havaintoaseman mittauksista. Kuukauden yhteenvedossa ovat vain saatavilla olevat kokonaiset päivät. Tuntiennusteen sadeprosentti kertoo sateen todennäköisyyden, päiväennusteen millimetrit vuorokauden sademäärän.
 
 ### Historian lähde ja tarkistus
 
